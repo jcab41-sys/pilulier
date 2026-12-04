@@ -80,7 +80,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.4.6"
+#define FW_VERSION  "1.4.7"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -416,6 +416,8 @@ uint32_t appuiDepuis = 0;
 uint32_t basculesTouche = 0;     // nombre de changements du signal de la touche (diagnostic)        // touche tenue depuis (millis), 0 = relâchée
 const uint32_t DUREE_APPUI_LONG = 1500;
 void envoyer() {
+  // touche vue par le pilulier : gros point vert en haut à droite de l'écran
+  if (appuiDepuis) { cv.fillCircle(150, 28, 7, 0x07E0); cv.drawCircle(150, 28, 8, 0xFFFF); }
   // barre de progression de l'appui long, par-dessus tout le reste
   if (appuiDepuis && millis() - appuiDepuis > 150) {
     uint32_t d = millis() - appuiDepuis; if (d > DUREE_APPUI_LONG) d = DUREE_APPUI_LONG;
