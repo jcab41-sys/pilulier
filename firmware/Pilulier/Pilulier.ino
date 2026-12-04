@@ -80,7 +80,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.4.4"
+#define FW_VERSION  "1.4.5"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -1135,7 +1135,13 @@ void demarrerWifi() {
   MDNS.addService("http", "tcp", 80);
   ArduinoOTA.setHostname("pilulier");
   ArduinoOTA.setPassword(OTA_MDP);
-  ArduinoOTA.onStart([]() { bobines(false); dessinerMessagePlein("Mise à jour", "ne pas débrancher"); });
+  ArduinoOTA.onStart([]() {
+    bobines(false);
+    NimBLEDevice::getScan()->stop();          // le Bluetooth libère la radio pendant l'envoi
+    presenceActive = false;                   // (pas enregistré : revient au redémarrage)
+    dessinerMessagePlein("Mise à jour", "ne pas débrancher");
+  });
+  ArduinoOTA.onError([](ota_error_t e) { dessinerMessagePlein("Mise à jour", "coupée, réessaie"); delay(1500); ESP.restart(); });
   ArduinoOTA.begin();
 }
 

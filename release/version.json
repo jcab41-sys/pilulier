@@ -2,7 +2,7 @@
   "app_version": "1.5",
   "app_code": 6,
   "apk": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/Pilulier.apk",
-  "firmware": "1.4.4",
+  "firmware": "1.4.5",
   "firmware_url": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/firmware.bin",
-  "notes": "Touche : sens fixe (plus de détection au démarrage), option « Touche inversée » dans Réglages."
+  "notes": "Envoi par Wi-Fi depuis l'IDE plus fiable (Bluetooth coupé pendant l'envoi)."
 }
