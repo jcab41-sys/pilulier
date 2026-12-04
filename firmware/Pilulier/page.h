@@ -121,6 +121,7 @@ h4{margin:16px 4px 8px;font-size:17px}
    <input type="range" id="rPpt" min="3800" max="4400" step="1">
    <div class="pm"><button onclick="ajPpt(-10)">−10</button><button onclick="ajPpt(-1)">−1</button><button onclick="ajPpt(1)">+1</button><button onclick="ajPpt(10)">+10</button></div></div>
   <small id="calEtat"></small></div>
+ <div class="carte"><h3>👆 Touche</h3><div id="toucheTxt">…</div><small>Pose le doigt sur la touche : la ligne doit passer à « appuyée » et y rester tant que tu gardes le doigt.</small></div>
  <div class="carte"><h3>🔄 Mise à jour</h3>
   <div id="majTxt">…</div>
   <small>Le pilulier vérifie tout seul toutes les 6 heures sur GitHub et se met à jour quand aucune prise n'est proche.</small>
@@ -166,6 +167,7 @@ document.querySelectorAll('.dist button').forEach(b=>b.onclick=()=>presence(true
 async function charger(){
  try{E=await (await fetch('/api/etat')).json()}catch(e){return}
  accueil();
+ v('toucheTxt').innerHTML='Touche : <b>'+(E.touche!=E.toucheRepos?'👆 appuyée':'relâchée')+'</b>';
  if(document.activeElement!=v('pasR'))v('pasR').value=E.pasR;
  if(v('majTxt').textContent.indexOf('Recherche')<0) v('majTxt').innerHTML='Version installée : <b>'+E.fw+'</b>'+(E.fwDispo?' · sur GitHub : <b>'+E.fwDispo+'</b>':'');
  let g='';for(let c=1;c<=21;c++){let j=Math.floor((c-1)/3),p=(c-1)%3;
@@ -202,5 +204,5 @@ document.querySelectorAll('.cvue button').forEach(b=>b.onclick=()=>{cal.c=+b.dat
 function sauverMoteur(){post('/api/moteur',{ppt:cal.ppt,dec0:cal.dec,vit:v('vit').value,sens:v('sens').checked?1:0})}
 function sauverWifi(){post('/api/wifi',{nom:v('wnom').value,mdp:v('wmdp').value});alert('Le pilulier redémarre. Reconnecte ton téléphone à ton Wi-Fi habituel puis ouvre http://pilulier.local')}
 function regleHeure(){post('/api/heure',{t:Math.floor(Date.now()/1000)})}
-charger();setInterval(charger,5000);
+charger();setInterval(charger,2000);
 </script></body></html>)HTML";

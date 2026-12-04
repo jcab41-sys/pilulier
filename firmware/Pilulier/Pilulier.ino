@@ -79,7 +79,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.4.0"
+#define FW_VERSION  "1.4.1"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -409,7 +409,18 @@ void texte(int x, int y, const String &s, const uint8_t *police, uint16_t coul) 
 }
 int largeur(const String &s, const uint8_t *police) { u8f.setFont(police); return u8f.getUTF8Width(s.c_str()); }
 
-void envoyer() { tft.drawRGBBitmap(0, 0, cv.getBuffer(), 160, 128); }
+uint32_t appuiDepuis = 0;        // touche tenue depuis (millis), 0 = relâchée
+const uint32_t DUREE_APPUI_LONG = 1500;
+void envoyer() {
+  // barre de progression de l'appui long, par-dessus tout le reste
+  if (appuiDepuis && millis() - appuiDepuis > 150) {
+    uint32_t d = millis() - appuiDepuis; if (d > DUREE_APPUI_LONG) d = DUREE_APPUI_LONG;
+    cv.fillRect(0, 112, 160, 16, 0x0000);
+    cv.drawRect(4, 115, 152, 10, 0xFFFF);
+    cv.fillRect(6, 117, (148 * d) / DUREE_APPUI_LONG, 6, d >= DUREE_APPUI_LONG ? 0x07E0 : 0xFD20);
+  }
+  tft.drawRGBBitmap(0, 0, cv.getBuffer(), 160, 128);
+}
 
 void dessinerMessagePlein(const String &l1, const String &l2) {
   cv.fillScreen(C_FOND);
@@ -827,11 +838,16 @@ void gererTouche() {
   static uint32_t tChange = 0; static bool brut = false;
   bool lu = digitalRead(PIN_TOUCHE) != niveauReposTouche;
   if (lu != brut) { brut = lu; tChange = millis(); }
-  if (millis() - tChange < 30) return;                      // anti-rebond
-  bool b = brut;
-  if (b && !avant) { t0 = millis(); longFait = false; }
-  if (b && !longFait && millis() - t0 > 2000) {            // appui long
-    longFait = true;
+  // À travers le plastique, le TTP223 peut « clignoter » quand on garde le doigt :
+  // l'appui est pris en compte après 30 ms, mais le relâchement seulement après
+  // 300 ms sans contact, sinon un appui long serait coupé en morceaux.
+  bool b = avant;
+  if (brut && millis() - tChange >= 30) b = true;
+  if (!brut && millis() - tChange >= 300) b = false;
+  if (b && !avant) { t0 = millis(); longFait = false; appuiDepuis = millis(); dessinerEcran(); }
+  if (!b) appuiDepuis = 0;
+  if (b && !longFait && millis() - t0 > DUREE_APPUI_LONG) { // appui long
+    longFait = true; appuiDepuis = 0;
     if (mode == REPOS || mode == PRIS) {
       struct tm t;
       if (heureValide() && getLocalTime(&t, 10)) {
@@ -857,6 +873,7 @@ void gererTouche() {
       afficherMessage("Appui long = ouvrir");
     }
   }
+  if (b && appuiDepuis) { static uint32_t tb = 0; if (millis() - tb > 100) { tb = millis(); dessinerEcran(); } }
   avant = b;
 }
 
@@ -903,6 +920,7 @@ void pageEtat() {
   s += ",\"etat\":" + json(code[mode]) + ",\"modeP\":" + String(modeActuel());
   s += ",\"alerteNom\":" + json(caseAlerte > 0 ? nomCase(caseAlerte) : String(""));
   s += ",\"alerteMeds\":" + json(caseAlerte > 0 ? medsDeLaCase(caseAlerte) : String(""));
+  s += ",\"touche\":" + String(digitalRead(PIN_TOUCHE)) + ",\"toucheRepos\":" + String(niveauReposTouche);
   s += ",\"pasR\":" + String(pasRemplissage) + ",\"remp\":" + String(mode == REMPLISSAGE ? caseRemplissage : 0);
   s += ",\"rempNom\":" + json(mode == REMPLISSAGE ? nomCase(caseRemplissage) : String(""));
   s += ",\"rempMeds\":" + json(mode == REMPLISSAGE ? medsDeLaCase(caseRemplissage) : String(""));
