@@ -2,7 +2,7 @@
   "app_version": "1.4",
   "app_code": 5,
   "apk": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/Pilulier.apk",
-  "firmware": "1.4.1",
+  "firmware": "1.4.2",
   "firmware_url": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/firmware.bin",
-  "notes": "Touche : appui long plus fiable à travers le plastique, barre de progression à l'écran."
+  "notes": "Boutons de l'appli et de la page web plus fiables, Wi-Fi plus stable (Bluetooth par courtes écoutes)."
 }

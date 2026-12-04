@@ -79,7 +79,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.4.1"
+#define FW_VERSION  "1.4.2"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -703,7 +703,7 @@ void verifierMiseAJour(bool installer) {
   // si on arrive ici, la mise à jour a échoué : on continue avec l'ancienne version
   dessinerMessagePlein("Mise à jour", r == HTTP_UPDATE_NO_UPDATES ? "rien à faire" : "échouée");
   delay(2000);
-  if (presenceActive) NimBLEDevice::getScan()->start(0, false, true);
+
 }
 
 void gererMiseAJour() {
@@ -767,12 +767,12 @@ class ScanTel : public NimBLEScanCallbacks {
 void demarrerPresence() {
   NimBLEDevice::init("Pilulier");
   NimBLEScan *sc = NimBLEDevice::getScan();
-  sc->setScanCallbacks(&scanTel, true);     // true = signaler chaque annonce (pas seulement la 1re)
+  sc->setScanCallbacks(&scanTel, false);    // chaque appareil n'est signalé qu'une fois par écoute
   sc->setActiveScan(false);
-  sc->setInterval(500);
-  sc->setWindow(50);                         // écoute 10 % du temps : laisse la place au Wi-Fi
+  sc->setInterval(100);
+  sc->setWindow(50);
   sc->setMaxResults(0);
-  sc->start(0, false, true);
+  // écoute courte (4 s toutes les 30 s, voir gererPresence) : le Wi-Fi garde la radio 95 % du temps
 }
 
 bool personnePresente() { return presenceActive && vuLe != 0 && millis() - vuLe < 120000UL; }
@@ -781,7 +781,14 @@ void gererPresence() {
   static uint32_t t = 0;
   if (millis() - t < 2000) return;
   t = millis();
-  if (presenceActive && !NimBLEDevice::getScan()->isScanning()) NimBLEDevice::getScan()->start(0, false, true);
+  static uint32_t tScan = 0;
+  NimBLEScan *sc = NimBLEDevice::getScan();
+  if (!presenceActive) { if (sc->isScanning()) sc->stop(); }
+  else if (!sc->isScanning() && !enMouvement && (tScan == 0 || millis() - tScan > 30000)) {
+    tScan = millis();
+    sc->clearResults();
+    sc->start(4000, false, true);              // 4 secondes d'écoute
+  }
   bool p = personnePresente();
   if (!p && presentAvant) absentDepuis = millis();
   // retour après au moins 3 minutes d'absence, avec une prise pas encore prise
@@ -942,6 +949,35 @@ void pageEtat() {
 
 void ok() { serveur.send(200, "text/plain", "ok"); }
 
+String actionAFaire = "";
+int    actionCase = 0;
+
+void executerAction() {
+  if (!actionAFaire.length() || enMouvement) return;
+  String a = actionAFaire;
+  if (a == "remplir") {
+    mode = REPOS;
+    for (int c = 0; c < NB_CASES; c++) prisLe[c] = 0;
+    sauverPris();
+    caseRemplissage = premiereCaseRemplissage();
+    if (!caseRemplissage) caseRemplissage = 1;
+    mode = REMPLISSAGE; allerCase(caseRemplissage);
+  } else if (a == "suivante" || a == "precedente") {
+    if (mode != REMPLISSAGE) { mode = REMPLISSAGE; caseRemplissage = max(caseOuv, 0); }
+    int c = caseRemplissageVoisine(caseRemplissage, a == "suivante" ? 1 : -1);
+    if (c) { caseRemplissage = c; allerCase(c); }
+    else if (a == "suivante") { mode = REPOS; remettreEnPlace(); afficherMessage("Remplissage fini"); bipOk(); }
+  } else if (a == "terminer") { mode = REPOS; remettreEnPlace(); }
+  else if (a == "fermer") { mode = REPOS; allerCase(0); }
+  else if (a == "origine") origine();
+  else if (a == "aller") { mode = REPOS; allerCase(actionCase); }
+  else if (a == "remettre") remettreEnPlace();
+  else if (a == "maj") majDemandee = true;
+  else if (a == "test_son") melodieAlerte();
+  else if (a == "pris") { if (mode == ALERTE || mode == OUBLI) confirmerPris(); }
+  actionAFaire = "";                        // libre pour la demande suivante
+}
+
 void installerServeur() {
   serveur.on("/", []() { serveur.send_P(200, "text/html", PAGE); });
   serveur.on("/api/etat", pageEtat);
@@ -1003,16 +1039,18 @@ void installerServeur() {
   });
   // calage des cases : change le réglage, l'enregistre et amène tout de suite la case demandée
   serveur.on("/api/calage", HTTP_POST, []() {
-    if (enMouvement) { serveur.send(503, "text/plain", "occupe"); return; }
+    if (enMouvement || actionAFaire.length()) { serveur.send(503, "text/plain", "occupe"); return; }
     if (serveur.hasArg("dec0")) decalage0 = constrain(serveur.arg("dec0").toInt(), -2000, 2000);
     if (serveur.hasArg("ppt"))  pasParTour = constrain(serveur.arg("ppt").toInt(), 500, 20000);
     prefs.begin("pilulier", false); prefs.putInt("ppt", pasParTour); prefs.putInt("dec0", decalage0); prefs.end();
+    if (serveur.hasArg("c")) { actionAFaire = "aller"; actionCase = serveur.arg("c").toInt(); }
     ok();
-    if (serveur.hasArg("c")) { mode = REPOS; allerCase(serveur.arg("c").toInt()); }
   });
   serveur.on("/api/mode", HTTP_POST, []() { appliquerMode(serveur.arg("m").toInt()); ok(); });
   serveur.on("/api/pris", HTTP_POST, []() {
-    if (enMouvement) { serveur.send(503, "text/plain", "occupe"); return; } ok(); if (mode == ALERTE || mode == OUBLI) confirmerPris(); });
+    if (enMouvement || actionAFaire.length()) { serveur.send(503, "text/plain", "occupe"); return; }
+    if (mode == ALERTE || mode == OUBLI) actionAFaire = "pris";
+    ok(); });
   serveur.on("/api/presence", HTTP_POST, []() {
     presenceActive = serveur.arg("act") == "1";
     if (serveur.hasArg("seuil")) seuilRssi = constrain(serveur.arg("seuil").toInt(), -100, -40);
@@ -1029,32 +1067,18 @@ void installerServeur() {
     struct timeval tv = {(time_t)serveur.arg("t").toInt(), 0};
     settimeofday(&tv, nullptr); ok();
   });
+  // Les demandes qui font tourner le moteur sont seulement NOTÉES ici, puis
+  // exécutées dans loop() : un moteur qui tourne pendant qu'on répond à une
+  // page bloquait le serveur web (latence, boutons qui marchent 1 fois sur 2).
   serveur.on("/api/action", []() {
-    if (enMouvement) { serveur.send(503, "text/plain", "occupe"); return; }
-    String a = serveur.arg("a");
-    ok();                                           // on répond d'abord, le moteur bouge ensuite
+    if (enMouvement || actionAFaire.length()) { serveur.send(503, "text/plain", "occupe"); return; }
     if (serveur.hasArg("p")) {
       pasRemplissage = constrain(serveur.arg("p").toInt(), 0, 3);
       prefs.begin("pilulier", false); prefs.putInt("pasR", pasRemplissage); prefs.end();
     }
-    if (a == "remplir") {
-      mode = REPOS;
-      for (int c = 0; c < NB_CASES; c++) prisLe[c] = 0;
-      sauverPris();
-      caseRemplissage = premiereCaseRemplissage();
-      if (!caseRemplissage) caseRemplissage = 1;
-      mode = REMPLISSAGE; allerCase(caseRemplissage);
-    } else if (a == "suivante" || a == "precedente") {
-      if (mode != REMPLISSAGE) { mode = REMPLISSAGE; caseRemplissage = max(caseOuv, 0); }
-      int c = caseRemplissageVoisine(caseRemplissage, a == "suivante" ? 1 : -1);
-      if (c) { caseRemplissage = c; allerCase(c); }
-      else if (a == "suivante") { mode = REPOS; remettreEnPlace(); afficherMessage("Remplissage fini"); bipOk(); }
-    } else if (a == "terminer") { mode = REPOS; remettreEnPlace(); } else if (a == "fermer") { mode = REPOS; allerCase(0); }
-    else if (a == "origine") origine();
-    else if (a == "aller") { mode = REPOS; allerCase(serveur.arg("c").toInt()); }
-    else if (a == "remettre") remettreEnPlace();
-    else if (a == "maj") majDemandee = true;
-    else if (a == "test_son") melodieAlerte();
+    actionAFaire = serveur.arg("a");
+    actionCase = serveur.arg("c").toInt();
+    ok();
   });
   serveur.begin();
 }
@@ -1128,7 +1152,7 @@ void setup() {
   memset(prisLe, 0, sizeof(prisLe));
   chargerReglages();
   initEcran();
-  dessinerMessagePlein("Pilulier", "démarrage...");
+  dessinerMessagePlein("Pilulier " FW_VERSION, "démarrage...");
 #if ARDUINO_USB_CDC_ON_BOOT
   Serial.printf("Pilulier : écran %s, rétroéclairage %s\n", typeEcran == 0 ? "black tab" : typeEcran == 1 ? "green tab" : "red tab",
                 blPwm ? "PWM OK" : "PWM refusé -> allumé à fond");
@@ -1166,6 +1190,7 @@ void loop() {
   serveur.handleClient();
   ArduinoOTA.handle();
   gererTouche();
+  executerAction();
   static uint32_t tVerif = 0, tEcran = 0;
   if (millis() - tVerif > 1000) { tVerif = millis(); verifierHoraires(); gererAlerte(); }
   surveillerAccu();
