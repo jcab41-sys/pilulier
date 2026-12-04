@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{--bleu:#2b6cb0;--vert:#2f855a;--rouge:#c53030;--orange:#dd6b20;--fond:#eef3f8;--carte:#fff;--texte:#1a202c;--gris:#718096}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,Roboto,sans-serif;background:var(--fond);color:var(--texte);font-size:18px}
+header{background:var(--bleu);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700}
+header .pt{margin-left:auto;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+header .pt i{width:12px;height:12px;border-radius:50%;background:#e53e3e;display:inline-block}
+header .pt.ok i{background:#68d391}
+main{padding:14px;max-width:560px;margin:auto}
+h2{font-size:19px;margin:22px 4px 10px;color:#2d3748}
+.carte{background:var(--carte);border-radius:22px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+#etat{color:#fff;text-align:center;padding:22px 18px}
+#etat .gros{font-size:30px;font-weight:800;margin:4px 0}
+#etat .moyen{font-size:20px;font-weight:600}
+#etat .meds{background:rgba(255,255,255,.2);border-radius:14px;padding:10px;margin-top:12px;font-size:19px;line-height:1.5}
+#etat.ok{background:var(--vert)}#etat.alerte{background:var(--orange)}#etat.oubli{background:var(--rouge)}#etat.hors{background:#718096}#etat.pause{background:#4a5568}
+.bouton{display:block;width:100%;border:0;border-radius:18px;padding:18px;font-size:22px;font-weight:800;margin-top:14px}
+.bouton.pris{background:#fff;color:var(--vert);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.bouton.bleu{background:var(--bleu);color:#fff}
+.bouton.clair{background:#e2e8f0;color:#2d3748;font-size:18px;font-weight:600}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tuile{background:var(--carte);border:3px solid transparent;border-radius:20px;padding:14px 8px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.07);position:relative}
+.tuile .ic{font-size:30px;letter-spacing:4px;height:40px}
+.tuile .nm{font-weight:700;font-size:17px;margin-top:4px}
+.tuile.choisi{border-color:var(--bleu);background:#ebf4ff}
+.tuile.choisi:after{content:"✔";position:absolute;top:6px;right:10px;color:var(--bleu);font-weight:900;font-size:20px}
+.tuile.arret.choisi{border-color:#4a5568;background:#edf2f7}
+.ligne{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #edf2f7}
+.ligne:last-child{border:0}
+.ligne .ic{font-size:30px;width:40px;text-align:center}
+.ligne .nm{flex:1;font-weight:700;font-size:20px}
+input[type=time]{font-size:24px;font-weight:700;border:2px solid #cbd5e0;border-radius:12px;padding:6px 10px;color:var(--bleu);background:#fff}
+.inter{display:flex;align-items:center;gap:14px}
+.inter .tx{flex:1;font-size:19px;font-weight:700}
+.sw{width:74px;height:42px;border-radius:21px;background:#cbd5e0;position:relative;transition:.2s;flex:none}
+.sw:after{content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:#fff;top:4px;left:4px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--vert)}.sw.on:after{left:36px}
+.voit{margin-top:14px;padding:12px;border-radius:14px;font-weight:700;text-align:center;font-size:18px}
+.voit.oui{background:#c6f6d5;color:#22543d}.voit.non{background:#fed7d7;color:#742a2a}.voit.gris{background:#edf2f7;color:#4a5568}
+.dist{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.dist button{border:2px solid #cbd5e0;background:#fff;border-radius:14px;padding:10px 4px;font-size:15px;font-weight:700;color:#2d3748}
+.dist button b{display:block;font-size:24px}
+.dist button.choisi{border-color:var(--bleu);background:#ebf4ff;color:var(--bleu)}
+.petit{font-size:14px;color:var(--gris);margin-top:8px;line-height:1.4}
+.avert{background:#fffaf0;border:2px solid #f6ad55;border-radius:14px;padding:12px;margin-top:12px;font-size:16px}
+.avert button{margin-top:8px;border:0;background:var(--orange);color:#fff;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#2d3748;color:#fff;padding:14px 22px;border-radius:30px;font-size:18px;font-weight:600;transition:.3s;z-index:9;white-space:nowrap}
+#toast.vu{transform:translateX(-50%) translateY(0)}
+.adr{display:flex;gap:8px;margin-top:10px}.adr input{flex:1;font-size:18px;padding:10px;border:2px solid #cbd5e0;border-radius:12px}
+.adr button{border:0;background:var(--bleu);color:#fff;border-radius:12px;padding:0 16px;font-size:17px;font-weight:700}
+.cache{display:none}
+</style></head><body>
+<header>💊 Pilulier <span class="pt" id="pt"><i></i><span id="ptx">…</span></span></header>
+<main>
+
+<div class="carte cache" id="majApp" style="background:#fefcbf;margin-bottom:12px"></div>
+<div class="carte" id="etat"><div class="gros">Je cherche le pilulier…</div></div>
+
+<div id="corps">
+<button class="bouton bleu" onclick="remettre()">↩️ Remettre le carrousel à la bonne case</button>
+<h2>🗓️ Quand prendre les médicaments ?</h2>
+<div class="tuiles" id="tuiles"></div>
+
+<h2>⏰ À quelle heure ?</h2>
+<div class="carte" id="heures"></div>
+
+<h2>🧺 Remplir le pilulier</h2>
+<div class="carte">
+  <div class="petit" style="margin:0 0 10px">Le carrousel présente les cases une par une. Quelles cases ?</div>
+  <div class="tuiles" id="pasTuiles"></div>
+  <button class="bouton bleu" onclick="remplir()">▶ Commencer le remplissage</button>
+</div>
+
+<h2>🏠 Quand je rentre à la maison</h2>
+<div class="carte">
+  <div class="inter" onclick="basculerPresence()"><div class="tx">Me rappeler si j'ai oublié</div><div class="sw" id="swp"></div></div>
+  <div class="petit">Si l'alarme sonne quand tu n'es pas là, le pilulier sonne à nouveau quand tu reviens, et le téléphone dit :<br><b>« Tu viens d'arriver, il faut que tu prennes ton médicament »</b>.</div>
+  <div id="presBloc">
+    <div class="voit gris" id="voit">…</div>
+    <div class="petit" style="margin-top:14px">Le pilulier doit me voir quand je suis :</div>
+    <div class="dist" id="dist">
+      <button data-s="-65"><b>🤏</b>Tout près</button>
+      <button data-s="-80"><b>🛋️</b>Dans la pièce</button>
+      <button data-s="-92"><b>🏠</b>Dans la maison</button>
+    </div>
+    <div class="avert cache" id="avBat">⚠️ Le téléphone risque d'endormir l'application.<br><button onclick="Android.ouvrirBatterie()">Laisser l'application tourner</button></div>
+    <button class="bouton clair" onclick="Android.parler('Tu viens d\'arriver, il faut que tu prennes ton médicament.')">🔊 Écouter le message</button>
+  </div>
+</div>
+
+<h2>⚙️ Plus de réglages</h2>
+<div class="carte">
+  <div class="petit" style="margin:0 0 8px" id="versions"></div>
+  <button class="bouton clair cache" id="majPil" style="margin:0 0 10px" onclick="majPilulier()">🔄 Mettre à jour le pilulier</button>
+  <button class="bouton clair" style="margin-top:0" onclick="Android.ouvrirPageAvancee()">💊 Médicaments, son, moteur…</button>
+  <div class="petit">Adresse du pilulier (trouvée toute seule d'habitude) :</div>
+  <div class="adr"><input id="ip" inputmode="decimal" placeholder="192.168.1.50"><button onclick="garderIp()">OK</button></div>
+  <button class="bouton clair" onclick="chercher()">🔎 Rechercher le pilulier</button>
+</div>
+</div>
+<div style="height:60px"></div>
+</main>
+<div id="toast"></div>
+
+<script>
+const MODES=[
+ {ic:"☀️🍽️🌙",nm:"Matin, midi et soir"},
+ {ic:"☀️🌙",nm:"Matin et soir"},
+ {ic:"☀️",nm:"Le matin"},
+ {ic:"🍽️",nm:"Le midi"},
+ {ic:"🌙",nm:"Le soir"},
+ {ic:"⏸️",nm:"Pause (aucune)",arret:1}];
+const ICP=["☀️","🍽️","🌙"];
+const PAS=[{ic:"✨",nm:"Seulement mes prises"},{ic:"1️⃣",nm:"Toutes les cases"},{ic:"2️⃣",nm:"Une case sur 2"},{ic:"3️⃣",nm:"Une case sur 3"}];
+let pasChoisi=null;
+let E=null, nbErr=0, attente={}, nId=0, saisie=false;
+
+// ---- échanges avec le pilulier (passent par l'application) ----
+function req(m,ch,corps){return new Promise(ok=>{const id=++nId;attente[id]=ok;Android.requete(id,m,ch,corps||"")})}
+function rep(id,t){const f=attente[id];delete attente[id];if(f)f(t)}
+const enc=o=>Object.keys(o).map(k=>k+"="+encodeURIComponent(o[k])).join("&");
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("vu");clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("vu"),2200)}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const medsHtml=m=>{m=(m||"").trim();return m?'<div class="meds">'+m.split("\n").filter(x=>x.trim()).map(x=>"💊 "+esc(x.trim())).join("<br>")+"</div>":""};
+
+async function rafraichir(){
+  const t=await req("GET","/api/etat");
+  if(t==="ERR"){ if(++nbErr>=4){E=null;dessinerHors()} if(nbErr==4)chercher(true); return }
+  nbErr=0; try{E=JSON.parse(t)}catch(e){return}
+  dessiner();
+}
+
+function dessinerHors(){
+  const p=document.getElementById("pt");p.className="pt";document.getElementById("ptx").textContent="pas trouvé";
+  document.getElementById("etat").className="carte hors";
+  if(enRecherche){document.getElementById("etat").className="carte hors";document.getElementById("etat").innerHTML='<div class="gros">🔎 Je cherche le pilulier…</div><div class="moyen">Ça peut prendre 30 secondes.</div>';document.getElementById("corps").style.opacity=.45;return}
+  document.getElementById("etat").innerHTML='<div class="gros">📡 Pilulier introuvable</div><div class="moyen">Le téléphone doit être sur le même Wi-Fi que le pilulier. Son adresse est écrite en bas de son écran : tape-la tout en bas de cette page.</div><button class="bouton pris" onclick="chercher()">🔎 Rechercher</button>';
+  document.getElementById("corps").style.opacity=.45;
+}
+
+function dessiner(){
+  document.getElementById("corps").style.opacity=1;
+  document.getElementById("pt").className="pt ok";document.getElementById("ptx").textContent="connecté";
+  const et=document.getElementById("etat");
+  if(E.etat=="remplissage"){
+    et.className="carte ok";et.style.background="#2b6cb0";
+    et.innerHTML='<div class="moyen">🧺 Remplissage '+esc(E.rempRang)+'</div><div class="gros">'+esc(E.rempNom)+'</div>'+medsHtml(E.rempMeds)+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bouton pris" style="color:#2b6cb0" onclick="rempl(\'precedente\')">◀ Précédente</button><button class="bouton pris" style="color:#2b6cb0" onclick="rempl(\'suivante\')">Suivante ▶</button></div>'+
+      '<button class="bouton pris" style="color:#4a5568;font-size:18px" onclick="rempl(\'terminer\')">✔ Terminer</button>';
+  } else if(E.etat=="alerte"||E.etat=="oubli"){
+    et.style.background="";
+    et.className="carte "+E.etat;
+    et.innerHTML='<div class="gros">'+(E.etat=="alerte"?"⏰ C'est l'heure !":"❗ Prise oubliée")+'</div><div class="moyen">'+esc(E.alerteNom)+'</div>'+medsHtml(E.alerteMeds)+
+      '<button class="bouton pris" onclick="pris()">✔ J\'ai pris mes médicaments</button>';
+  } else if(E.modeP==5){
+    et.style.background="";
+    et.className="carte pause";et.innerHTML='<div class="gros">⏸️ En pause</div><div class="moyen">Aucune alarme n\'est programmée.</div>';
+  } else {
+    et.style.background="";
+    et.className="carte ok";
+    let h='<div class="gros">✔ Tout va bien</div>';
+    if(E.prochNom) h+='<div class="moyen">Prochaine prise : '+esc(E.prochNom)+' à '+esc(E.prochHeure)+(E.prochJour&&E.prochJour!="aujourd'hui"?" ("+esc(E.prochJour)+")":"")+'</div>'+medsHtml(E.prochMeds);
+    if(E.etat=="remplissage") h+='<div class="moyen" style="margin-top:8px">🧺 Remplissage en cours</div>';
+    et.innerHTML=h;
+  }
+  // choix du remplissage
+  if(pasChoisi===null)pasChoisi=E.pasR||0;
+  document.getElementById("pasTuiles").innerHTML=PAS.map((m,i)=>'<div class="tuile'+(pasChoisi==i?" choisi":"")+'" onclick="pasChoisi='+i+';dessiner()"><div class="ic">'+m.ic+'</div><div class="nm">'+m.nm+'</div></div>').join("");
+  // tuiles
+  document.getElementById("tuiles").innerHTML=MODES.map((m,i)=>'<div class="tuile'+(m.arret?" arret":"")+(E.modeP==i?" choisi":"")+'" onclick="choisirMode('+i+')"><div class="ic">'+m.ic+'</div><div class="nm">'+m.nm+'</div></div>').join("");
+  // heures
+  if(!saisie){
+    let h="";
+    for(let p=0;p<3;p++) if(E.actifs[p]) h+='<div class="ligne"><div class="ic">'+ICP[p]+'</div><div class="nm">'+esc(E.noms[p])+'</div><input type="time" value="'+E.heures[p]+'" onfocus="saisie=true" onblur="saisie=false" onchange="changerHeure('+p+',this.value)"></div>';
+    document.getElementById("heures").innerHTML=h||'<div class="petit" style="margin:0">Aucune prise : choisis un moment au-dessus.</div>';
+  }
+  // présence
+  const on=Android.presence();
+  document.getElementById("swp").className="sw"+(on?" on":"");
+  document.getElementById("presBloc").style.display=on?"":"none";
+  const v=document.getElementById("voit"), se=Android.etatService();
+  if(se!="actif"){v.className="voit non";v.textContent="⚠️ Bluetooth du téléphone : "+se}
+  else if(!E.presAct){v.className="voit gris";v.textContent="Le pilulier ne surveille pas"}
+  else if(E.present){v.className="voit oui";v.textContent="👀 Le pilulier te voit : tu es à la maison"}
+  else{v.className="voit non";v.textContent="🚶 Le pilulier ne te voit pas"+(E.vuIlYa>0?" (vu il y a "+Math.round(E.vuIlYa/60)+" min)":"")}
+  document.querySelectorAll("#dist button").forEach(b=>b.className=(Math.abs(+b.dataset.s-E.seuil)<=6?"choisi":""));
+  document.getElementById("avBat").classList.toggle("cache",!Android.economieBatterie());
+  majVersions();
+}
+
+async function choisirMode(i){
+  if(!E)return;
+  await req("POST","/api/mode",enc({m:i}));
+  toast(i==5?"⏸️ Alarmes en pause":"✔ "+MODES[i].nm);
+  rafraichir();
+}
+async function changerHeure(p,v){
+  if(!E||!/^\d\d:\d\d$/.test(v))return;
+  E.heures[p]=v; const o={};
+  for(let k=0;k<3;k++){o["n"+k]=E.noms[k];o["h"+k]=E.heures[k];o["a"+k]=E.actifs[k]?1:0}
+  await req("POST","/api/horaires",enc(o)); saisie=false;
+  toast("⏰ "+E.noms[p]+" à "+v); rafraichir();
+}
+async function remettre(){if(!E)return;const r=await req("GET","/api/action?a=remettre");toast(r=="ok"?"↩️ Le carrousel revient à la bonne case":"⏳ Le carrousel tourne, réessaie");setTimeout(rafraichir,1500)}
+async function remplir(){if(!E)return;const r=await req("GET","/api/action?a=remplir&p="+pasChoisi);toast(r=="ok"?"🧺 Remplissage : le carrousel se place":"⏳ Le carrousel tourne, réessaie");setTimeout(rafraichir,1500);window.scrollTo({top:0,behavior:"smooth"})}
+async function rempl(a){const r=await req("GET","/api/action?a="+a);if(r!="ok")toast("⏳ Le carrousel tourne, réessaie");else if(a=="terminer")toast("✔ Remplissage terminé");setTimeout(rafraichir,1200)}
+async function pris(){await req("POST","/api/pris","x=1");toast("👍 Bravo, c'est noté !");Android.parler("Bravo, c'est noté.");rafraichir()}
+async function basculerPresence(){
+  const on=!Android.presence(); Android.setPresence(on);
+  if(E) await req("POST","/api/presence",enc({act:on?1:0,seuil:E.seuil}));
+  toast(on?"🏠 Rappel au retour activé":"Rappel au retour désactivé"); setTimeout(rafraichir,800);
+}
+document.querySelectorAll("#dist button").forEach(b=>b.onclick=async()=>{
+  await req("POST","/api/presence",enc({act:1,seuil:b.dataset.s}));toast("✔ "+b.textContent.trim());rafraichir()});
+let enRecherche=false;
+function chercher(silence){enRecherche=true;Android.chercher();if(!silence)toast("🔎 Je cherche le pilulier…");if(!E)dessinerHors()}
+function trouve(ip){enRecherche=false;nbErr=0;document.getElementById("ip").value=ip;toast("✔ Pilulier trouvé");rafraichir()}
+function pasTrouve(){enRecherche=false;if(!E){dessinerHors();toast("Pilulier introuvable : tape son adresse en bas")}}
+function garderIp(){Android.setIp(document.getElementById("ip").value);toast("Adresse enregistrée");nbErr=0;rafraichir()}
+function retour(){rafraichir();verifMajSiBesoin()}
+// ---- mises à jour (GitHub) ----
+const vNum=v=>(v||"0").split(".").reduce((n,x)=>n*100+(+x||0),0)*(String(v||"").split(".").length<3?100:1);
+let derniereVerif=0;
+function verifMajSiBesoin(){if(Date.now()-derniereVerif>3600000){derniereVerif=Date.now();Android.verifierMaj()}}
+let infoMaj=null;
+function majInfo(t,monCode){
+  try{infoMaj=JSON.parse(t)}catch(e){return}
+  const b=document.getElementById("majApp");
+  if(infoMaj.app_code>monCode&&infoMaj.apk){
+    b.classList.remove("cache");
+    b.innerHTML='<div class="moyen" style="font-weight:800;font-size:19px">🎉 Nouvelle version de l\'application : '+esc(infoMaj.app_version)+'</div>'+(infoMaj.notes?'<div class="petit">'+esc(infoMaj.notes)+'</div>':'')+
+      '<button class="bouton bleu" onclick="Android.installerMaj(infoMaj.apk,infoMaj.app_version)">⬇️ Installer</button>';
+  } else b.classList.add("cache");
+  majVersions();
+}
+function majVersions(){
+  let t="Application "+Android.versionAppli();
+  if(E&&E.fw)t+=" · Pilulier "+E.fw;
+  document.getElementById("versions").textContent=t;
+  const dispo=infoMaj&&infoMaj.firmware;
+  document.getElementById("majPil").classList.toggle("cache",!(E&&E.fw&&dispo&&vNum(dispo)>vNum(E.fw)));
+  if(dispo&&E&&E.fw&&vNum(dispo)>vNum(E.fw))document.getElementById("majPil").textContent="🔄 Mettre à jour le pilulier ("+E.fw+" → "+dispo+")";
+}
+async function majPilulier(){if(!E)return;await req("GET","/api/action?a=maj");toast("🔄 Le pilulier se met à jour (1 à 2 minutes)")}
+
+document.getElementById("ip").value=Android.ip();
+if(!Android.ip())chercher(true);
+rafraichir(); setInterval(rafraichir,5000); verifMajSiBesoin();
+</script></body></html>

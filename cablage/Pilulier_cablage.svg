@@ -1,0 +1,257 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1340" viewBox="0 0 1700 1340">
+<rect width="1700" height="1340" fill="#fbfbf8"/>
+<text x="30" y="42" font-family="DejaVu Sans" font-size="28" fill="#1a1a1a" text-anchor="start" font-weight="bold">Pilulier automatique – schéma de câblage</text>
+<text x="30" y="68" font-family="DejaVu Sans" font-size="15" fill="#444" text-anchor="start">Chaque fil part d'un module et va sur la broche indiquée dans la pastille de couleur. Les numéros des broches de l'ESP32 sont imprimés sur la carte.</text>
+<rect x="30" y="84" width="22" height="14" rx="4" fill="#d62728"/>
+<text x="58" y="96" font-family="DejaVu Sans" font-size="13" fill="#222" text-anchor="start">+5 V</text>
+<rect x="150" y="84" width="22" height="14" rx="4" fill="#ff7f0e"/>
+<text x="178" y="96" font-family="DejaVu Sans" font-size="13" fill="#222" text-anchor="start">3,3 V</text>
+<rect x="270" y="84" width="22" height="14" rx="4" fill="#111"/>
+<text x="298" y="96" font-family="DejaVu Sans" font-size="13" fill="#222" text-anchor="start">GND (masse)</text>
+<rect x="390" y="84" width="22" height="14" rx="4" fill="#1f77b4"/>
+<text x="418" y="96" font-family="DejaVu Sans" font-size="13" fill="#222" text-anchor="start">signal</text>
+<rect x="510" y="84" width="22" height="14" rx="4" fill="#2ca02c"/>
+<text x="538" y="96" font-family="DejaVu Sans" font-size="13" fill="#222" text-anchor="start">moteur</text>
+<rect x="630" y="84" width="22" height="14" rx="4" fill="#9467bd"/>
+<text x="658" y="96" font-family="DejaVu Sans" font-size="13" fill="#222" text-anchor="start">son</text>
+<rect x="750" y="84" width="22" height="14" rx="4" fill="#8c564b"/>
+<text x="778" y="96" font-family="DejaVu Sans" font-size="13" fill="#222" text-anchor="start">batterie</text>
+<rect x="690" y="150" width="300" height="560" rx="8" fill="#2d3a4a" stroke="#333" stroke-width="2"/>
+<text x="840.0" y="174" font-family="DejaVu Sans" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">ESP32-S3 SuperMini</text>
+<text x="840.0" y="192" font-family="DejaVu Sans" font-size="12" fill="#eef" text-anchor="middle">repère les numéros sur la carte</text>
+<rect x="702" y="209.0" width="58" height="21" rx="5" fill="#d62728"/>
+<text x="731" y="225.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">5V</text>
+<text x="770" y="225.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ WAGO +5V</text>
+<rect x="702" y="235.5" width="58" height="21" rx="5" fill="#111"/>
+<text x="731" y="251.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">GND</text>
+<text x="770" y="251.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ masse commune</text>
+<rect x="702" y="262.0" width="58" height="21" rx="5" fill="#ff7f0e"/>
+<text x="731" y="278.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">3V3</text>
+<text x="770" y="278.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ écran, touche</text>
+<rect x="702" y="288.5" width="58" height="21" rx="5" fill="#2ca02c"/>
+<text x="731" y="304.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+<text x="770" y="304.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ module IN1</text>
+<rect x="702" y="315.0" width="58" height="21" rx="5" fill="#2ca02c"/>
+<text x="731" y="331.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<text x="770" y="331.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ module IN2</text>
+<rect x="702" y="341.5" width="58" height="21" rx="5" fill="#2ca02c"/>
+<text x="731" y="357.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<text x="770" y="357.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ module IN3</text>
+<rect x="702" y="368.0" width="58" height="21" rx="5" fill="#2ca02c"/>
+<text x="731" y="384.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+<text x="770" y="384.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ module IN4</text>
+<rect x="702" y="394.5" width="58" height="21" rx="5" fill="#1f77b4"/>
+<text x="731" y="410.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<text x="770" y="410.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ écran SCL</text>
+<rect x="702" y="421.0" width="58" height="21" rx="5" fill="#1f77b4"/>
+<text x="731" y="437.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
+<text x="770" y="437.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ écran SDA</text>
+<rect x="702" y="447.5" width="58" height="21" rx="5" fill="#1f77b4"/>
+<text x="731" y="463.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<text x="770" y="463.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ écran CS</text>
+<rect x="702" y="474.0" width="58" height="21" rx="5" fill="#1f77b4"/>
+<text x="731" y="490.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<text x="770" y="490.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ écran DC</text>
+<rect x="702" y="500.5" width="58" height="21" rx="5" fill="#1f77b4"/>
+<text x="731" y="516.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<text x="770" y="516.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ écran RES</text>
+<rect x="702" y="527.0" width="58" height="21" rx="5" fill="#1f77b4"/>
+<text x="731" y="543.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">43 TX</text>
+<text x="770" y="543.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ écran BL</text>
+<rect x="702" y="553.5" width="58" height="21" rx="5" fill="#1f77b4"/>
+<text x="731" y="569.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
+<text x="770" y="569.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ touche OUT</text>
+<rect x="702" y="580.0" width="58" height="21" rx="5" fill="#9467bd"/>
+<text x="731" y="596.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
+<text x="770" y="596.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ MAX BCLK</text>
+<rect x="702" y="606.5" width="58" height="21" rx="5" fill="#9467bd"/>
+<text x="731" y="622.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+<text x="770" y="622.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ MAX LRC</text>
+<rect x="702" y="633.0" width="58" height="21" rx="5" fill="#9467bd"/>
+<text x="731" y="649.0" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">44 RX</text>
+<text x="770" y="649.0" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ MAX DIN</text>
+<rect x="702" y="659.5" width="58" height="21" rx="5" fill="#8c564b"/>
+<text x="731" y="675.5" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
+<text x="770" y="675.5" font-family="DejaVu Sans" font-size="13" fill="#e8eef5" text-anchor="start">→ pont batterie</text>
+<rect x="60" y="150" width="300" height="280" rx="8" fill="#1a6fb5" stroke="#333" stroke-width="2"/>
+<text x="210.0" y="174" font-family="DejaVu Sans" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Écran TFT 1,8" ST7735</text>
+<text x="210.0" y="192" font-family="DejaVu Sans" font-size="12" fill="#eef" text-anchor="middle">vu de dos, côté broches</text>
+<line x1="360" y1="220" x2="400" y2="220" stroke="#111" stroke-width="4"/>
+<rect x="400" y="208" width="70" height="24" rx="12" fill="#111"/>
+<text x="408" y="225" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">GND</text>
+<text x="354" y="225" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">GND</text>
+<line x1="360" y1="246" x2="400" y2="246" stroke="#ff7f0e" stroke-width="4"/>
+<rect x="400" y="234" width="70" height="24" rx="12" fill="#ff7f0e"/>
+<text x="408" y="251" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">3V3</text>
+<text x="354" y="251" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">VCC</text>
+<line x1="360" y1="272" x2="400" y2="272" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="260" width="70" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="277" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 12</text>
+<text x="354" y="277" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">SCL</text>
+<line x1="360" y1="298" x2="400" y2="298" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="286" width="70" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="303" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 11</text>
+<text x="354" y="303" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">SDA</text>
+<line x1="360" y1="324" x2="400" y2="324" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="312" width="70" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="329" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 3</text>
+<text x="354" y="329" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">RES</text>
+<line x1="360" y1="350" x2="400" y2="350" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="338" width="70" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="355" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 6</text>
+<text x="354" y="355" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">DC</text>
+<line x1="360" y1="376" x2="400" y2="376" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="364" width="70" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="381" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 5</text>
+<text x="354" y="381" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">CS</text>
+<line x1="360" y1="402" x2="400" y2="402" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="390" width="115" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="407" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 43 (TX)</text>
+<text x="354" y="407" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">BL</text>
+<text x="60" y="450" font-family="DejaVu Sans" font-size="13" fill="#555" text-anchor="start" font-style="italic">SCL / SDA = bus SPI (pas de l'I2C).</text>
+<rect x="60" y="480" width="300" height="130" rx="8" fill="#3b7d3b" stroke="#333" stroke-width="2"/>
+<text x="210.0" y="504" font-family="DejaVu Sans" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Touche tactile TTP223</text>
+<text x="210.0" y="522" font-family="DejaVu Sans" font-size="12" fill="#eef" text-anchor="middle">sous le couvercle, face vers le haut</text>
+<line x1="360" y1="544" x2="400" y2="544" stroke="#ff7f0e" stroke-width="4"/>
+<rect x="400" y="532" width="70" height="24" rx="12" fill="#ff7f0e"/>
+<text x="408" y="549" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">3V3</text>
+<text x="354" y="549" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">VCC</text>
+<line x1="360" y1="568" x2="400" y2="568" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="556" width="70" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="573" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 9</text>
+<text x="354" y="573" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">OUT</text>
+<line x1="360" y1="592" x2="400" y2="592" stroke="#111" stroke-width="4"/>
+<rect x="400" y="580" width="70" height="24" rx="12" fill="#111"/>
+<text x="408" y="597" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">GND</text>
+<text x="354" y="597" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">GND</text>
+<rect x="60" y="660" width="300" height="230" rx="8" fill="#6a3d9a" stroke="#333" stroke-width="2"/>
+<text x="210.0" y="684" font-family="DejaVu Sans" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Ampli MAX98357A</text>
+<text x="210.0" y="702" font-family="DejaVu Sans" font-size="12" fill="#eef" text-anchor="middle">+ petit haut-parleur</text>
+<line x1="360" y1="724" x2="400" y2="724" stroke="#9467bd" stroke-width="4"/>
+<rect x="400" y="712" width="70" height="24" rx="12" fill="#9467bd"/>
+<text x="408" y="729" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 13</text>
+<text x="354" y="729" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">LRC</text>
+<line x1="360" y1="747" x2="400" y2="747" stroke="#9467bd" stroke-width="4"/>
+<rect x="400" y="735" width="70" height="24" rx="12" fill="#9467bd"/>
+<text x="408" y="752" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 10</text>
+<text x="354" y="752" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">BCLK</text>
+<line x1="360" y1="770" x2="400" y2="770" stroke="#9467bd" stroke-width="4"/>
+<rect x="400" y="758" width="115" height="24" rx="12" fill="#9467bd"/>
+<text x="408" y="775" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 44 (RX)</text>
+<text x="354" y="775" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">DIN</text>
+<line x1="360" y1="793" x2="400" y2="793" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="781" width="70" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="798" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">rien</text>
+<text x="354" y="798" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">GAIN</text>
+<line x1="360" y1="816" x2="400" y2="816" stroke="#1f77b4" stroke-width="4"/>
+<rect x="400" y="804" width="70" height="24" rx="12" fill="#1f77b4"/>
+<text x="408" y="821" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">rien</text>
+<text x="354" y="821" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">SD</text>
+<line x1="360" y1="839" x2="400" y2="839" stroke="#111" stroke-width="4"/>
+<rect x="400" y="827" width="70" height="24" rx="12" fill="#111"/>
+<text x="408" y="844" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">GND</text>
+<text x="354" y="844" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">GND</text>
+<line x1="360" y1="862" x2="400" y2="862" stroke="#d62728" stroke-width="4"/>
+<rect x="400" y="850" width="70" height="24" rx="12" fill="#d62728"/>
+<text x="408" y="867" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">+5V</text>
+<text x="354" y="867" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="end" font-weight="bold">VIN</text>
+<text x="60" y="910" font-family="DejaVu Sans" font-size="13" fill="#555" text-anchor="start" font-style="italic">Haut-parleur sur les bornes + et − de l'ampli.</text>
+<rect x="1150" y="150" width="230" height="300" rx="8" fill="#1b6b3a" stroke="#333" stroke-width="2"/>
+<text x="1265" y="176" font-family="DejaVu Sans" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">Module ULN2003</text>
+<text x="1265" y="194" font-family="DejaVu Sans" font-size="12" fill="#d8f0e0" text-anchor="middle">(4 LED A B C D)</text>
+<rect x="1144" y="224" width="12" height="12" fill="#d4b14a"/>
+<text x="1162" y="235" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">IN1</text>
+<line x1="1144" y1="230" x2="1104" y2="230" stroke="#2ca02c" stroke-width="4"/>
+<rect x="1034" y="218" width="70" height="24" rx="12" fill="#2ca02c"/>
+<text x="1042" y="235" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 1</text>
+<text x="1150" y="235" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="start" font-weight="bold"></text>
+<rect x="1144" y="258" width="12" height="12" fill="#d4b14a"/>
+<text x="1162" y="269" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">IN2</text>
+<line x1="1144" y1="264" x2="1104" y2="264" stroke="#2ca02c" stroke-width="4"/>
+<rect x="1034" y="252" width="70" height="24" rx="12" fill="#2ca02c"/>
+<text x="1042" y="269" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 2</text>
+<text x="1150" y="269" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="start" font-weight="bold"></text>
+<rect x="1144" y="292" width="12" height="12" fill="#d4b14a"/>
+<text x="1162" y="303" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">IN3</text>
+<line x1="1144" y1="298" x2="1104" y2="298" stroke="#2ca02c" stroke-width="4"/>
+<rect x="1034" y="286" width="70" height="24" rx="12" fill="#2ca02c"/>
+<text x="1042" y="303" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 4</text>
+<text x="1150" y="303" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="start" font-weight="bold"></text>
+<rect x="1144" y="326" width="12" height="12" fill="#d4b14a"/>
+<text x="1162" y="337" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">IN4</text>
+<line x1="1144" y1="332" x2="1104" y2="332" stroke="#2ca02c" stroke-width="4"/>
+<rect x="1034" y="320" width="70" height="24" rx="12" fill="#2ca02c"/>
+<text x="1042" y="337" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">ESP 7</text>
+<text x="1150" y="337" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="start" font-weight="bold"></text>
+<rect x="1144" y="360" width="12" height="12" fill="#d4b14a"/>
+<text x="1162" y="371" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">−</text>
+<line x1="1144" y1="366" x2="1104" y2="366" stroke="#111" stroke-width="4"/>
+<rect x="1034" y="354" width="70" height="24" rx="12" fill="#111"/>
+<text x="1042" y="371" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">GND A</text>
+<text x="1150" y="371" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="start" font-weight="bold"></text>
+<rect x="1144" y="394" width="12" height="12" fill="#d4b14a"/>
+<text x="1162" y="405" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">+</text>
+<line x1="1144" y1="400" x2="1104" y2="400" stroke="#d62728" stroke-width="4"/>
+<rect x="1034" y="388" width="70" height="24" rx="12" fill="#d62728"/>
+<text x="1042" y="405" font-family="DejaVu Sans" font-size="13" fill="#fff" text-anchor="start" font-weight="bold">+5V</text>
+<text x="1150" y="405" font-family="DejaVu Sans" font-size="14" fill="#fff" text-anchor="start" font-weight="bold"></text>
+<rect x="1300" y="220" width="60" height="120" rx="4" fill="#f4f4f4" stroke="#999"/>
+<text x="1330" y="212" font-family="DejaVu Sans" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">prise moteur</text>
+<rect x="1210" y="390" width="80" height="44" rx="4" fill="#222"/>
+<text x="1250" y="408" font-family="DejaVu Sans" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">cavalier</text>
+<text x="1250" y="424" font-family="DejaVu Sans" font-size="10" fill="#ddd" text-anchor="middle">pas sur − +</text>
+<circle cx="1280" cy="560" r="70" fill="#c8c8c8" stroke="#555" stroke-width="3"/>
+<text x="1280" y="555" font-family="DejaVu Sans" font-size="18" fill="#222" text-anchor="middle" font-weight="bold">24BYJ48</text>
+<text x="1280" y="578" font-family="DejaVu Sans" font-size="15" fill="#222" text-anchor="middle">5 V</text>
+<line x1="1330" y1="340" x2="1280" y2="490" stroke="#2ca02c" stroke-width="6"/>
+<text x="1050" y="660" font-family="DejaVu Sans" font-size="13" fill="#555" text-anchor="start" font-style="italic">Les 5 fils du moteur vont dans la prise blanche : le fil commun</text>
+<text x="1050" y="678" font-family="DejaVu Sans" font-size="13" fill="#555" text-anchor="start" font-style="italic">(souvent rouge) sur le picot qui bipe avec le + du module.</text>
+<text x="1050" y="696" font-family="DejaVu Sans" font-size="13" fill="#555" text-anchor="start" font-style="italic">Moteur qui vibre sans tourner : inverse 2 fils voisins au milieu.</text>
+<text x="30" y="940" font-family="DejaVu Sans" font-size="19" fill="#1a1a1a" text-anchor="start" font-weight="bold">Alimentation : le chargeur USB-C fait marcher le pilulier, avec ou sans accu</text>
+<rect x="40" y="960" width="170" height="90" rx="8" fill="#555" stroke="#333" stroke-width="2"/>
+<text x="125.0" y="984" font-family="DejaVu Sans" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">Chargeur USB-C</text>
+<text x="125.0" y="1002" font-family="DejaVu Sans" font-size="11" fill="#eee" text-anchor="middle">secteur 5 V</text>
+<rect x="300" y="960" width="250" height="150" rx="8" fill="#0b6e4f" stroke="#333" stroke-width="2"/>
+<text x="425.0" y="984" font-family="DejaVu Sans" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">TP4056 (HW-373)</text>
+<text x="425.0" y="1002" font-family="DejaVu Sans" font-size="11" fill="#eee" text-anchor="middle">IN + / IN −  ·  B+ / B−</text>
+<rect x="300" y="1150" width="250" height="70" rx="8" fill="#8c564b" stroke="#333" stroke-width="2"/>
+<text x="425.0" y="1174" font-family="DejaVu Sans" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">Accu 18650</text>
+<text x="425.0" y="1192" font-family="DejaVu Sans" font-size="11" fill="#eee" text-anchor="middle">dans son support</text>
+<rect x="640" y="1110" width="80" height="44" rx="6" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+<text x="680" y="1130" font-family="DejaVu Sans" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">inter.</text>
+<text x="680" y="1146" font-family="DejaVu Sans" font-size="11" fill="#222" text-anchor="middle">ACCU</text>
+<rect x="800" y="1080" width="200" height="110" rx="8" fill="#b03a2e" stroke="#333" stroke-width="2"/>
+<text x="900.0" y="1104" font-family="DejaVu Sans" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">MT3608</text>
+<text x="900.0" y="1122" font-family="DejaVu Sans" font-size="11" fill="#eee" text-anchor="middle">régler VOUT sur 5,0 V</text>
+<rect x="1340" y="980" width="320" height="120" rx="8" fill="#d62728" stroke="#333" stroke-width="2"/>
+<text x="1500.0" y="1004" font-family="DejaVu Sans" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">WAGO +5V</text>
+<text x="1500.0" y="1022" font-family="DejaVu Sans" font-size="11" fill="#eee" text-anchor="middle">ESP 5V · module + · MAX VIN</text>
+<polyline points="210,1005 300,1005" fill="none" stroke="#333" stroke-width="5" stroke-linejoin="round"/>
+<text x="255" y="997" font-family="DejaVu Sans" font-size="11" fill="#222" text-anchor="middle">câble</text>
+<polyline points="550,1000 1100,1000" fill="none" stroke="#d62728" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1118,988 1118,1012 1140,1000" fill="#222"/>
+<rect x="1140" y="988" width="5" height="24" fill="#bbb"/>
+<text x="1130" y="982" font-family="DejaVu Sans" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">D1 SS14</text>
+<polyline points="1145,1000 1340,1000" fill="none" stroke="#d62728" stroke-width="4" stroke-linejoin="round"/>
+<text x="800" y="990" font-family="DejaVu Sans" font-size="12" fill="#d62728" text-anchor="middle" font-weight="bold">IN + du TP4056 (pastille + côté USB)</text>
+<polyline points="425,1110 425,1150" fill="none" stroke="#8c564b" stroke-width="5" stroke-linejoin="round"/>
+<text x="436" y="1135" font-family="DejaVu Sans" font-size="11" fill="#8c564b" text-anchor="start">B+ / B−</text>
+<polyline points="550,1132 640,1132" fill="none" stroke="#8c564b" stroke-width="4" stroke-linejoin="round"/>
+<text x="595" y="1124" font-family="DejaVu Sans" font-size="11" fill="#8c564b" text-anchor="middle" font-weight="bold">B+</text>
+<polyline points="720,1132 800,1132" fill="none" stroke="#8c564b" stroke-width="4" stroke-linejoin="round"/>
+<text x="760" y="1124" font-family="DejaVu Sans" font-size="11" fill="#8c564b" text-anchor="middle" font-weight="bold">VIN+</text>
+<polyline points="550,1175 780,1175 780,1160 800,1160" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<text x="665" y="1190" font-family="DejaVu Sans" font-size="11" fill="#111" text-anchor="middle" font-weight="bold">B− → VIN−</text>
+<polyline points="1000,1110 1100,1110" fill="none" stroke="#d62728" stroke-width="4" stroke-linejoin="round"/>
+<text x="1050" y="1102" font-family="DejaVu Sans" font-size="11" fill="#d62728" text-anchor="middle" font-weight="bold">VOUT+</text>
+<polygon points="1118,1098 1118,1122 1140,1110" fill="#222"/>
+<rect x="1140" y="1098" width="5" height="24" fill="#bbb"/>
+<text x="1130" y="1092" font-family="DejaVu Sans" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">D2 SS14</text>
+<polyline points="1145,1110 1300,1110 1300,1070 1340,1070" fill="none" stroke="#d62728" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="1000,1160 1340,1160" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<text x="1170" y="1154" font-family="DejaVu Sans" font-size="11" fill="#111" text-anchor="middle" font-weight="bold">VOUT− → WAGO GND A</text>
+<text x="40" y="1250" font-family="DejaVu Sans" font-size="13" fill="#333" text-anchor="start">Diodes SS14 : la BANDE côté WAGO +5V. Avec le chargeur, l'USB alimente tout (même sans accu) et recharge l'accu ;</text>
+<text x="40" y="1270" font-family="DejaVu Sans" font-size="13" fill="#333" text-anchor="start">sans chargeur, l'accu prend le relais par le MT3608 (interrupteur sur I). Les sorties OUT+ / OUT− du TP4056 ne servent plus.</text>
+<text x="40" y="1290" font-family="DejaVu Sans" font-size="13" fill="#333" text-anchor="start">Mesure accu : B+ → 100 kΩ → broche 8 de l'ESP → 100 kΩ → GND B.   Accu vide (3,2 V pendant 2 min) : le pilulier s'éteint tout seul.</text>
+<text x="40" y="1310" font-family="DejaVu Sans" font-size="13" fill="#b03a2e" text-anchor="start" font-weight="bold">Pour téléverser par l'USB de l'ESP : chargeur débranché et interrupteur ACCU sur 0.</text>
+</svg>

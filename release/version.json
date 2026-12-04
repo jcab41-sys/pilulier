@@ -1,0 +1,8 @@
+{
+  "app_version": "1.4",
+  "app_code": 5,
+  "apk": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/Pilulier.apk",
+  "firmware": "1.4.0",
+  "firmware_url": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/firmware.bin",
+  "notes": "Remplissage : seulement les prises choisies, toutes les cases, une sur 2 ou une sur 3."
+}
