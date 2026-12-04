@@ -79,7 +79,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.4.2"
+#define FW_VERSION  "1.4.3"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -513,11 +513,11 @@ void dessinerEcran() {
   if ((mode == ALERTE || mode == OUBLI) && millis() < relanceJusqua) {
     bool cl = (millis() / 400) % 2;
     cv.fillRect(0, 20, 160, 36, cl ? C_ORANGE : C_VERT);
-    texte((160 - largeur("Tu viens d'arriver !", u8g2_font_helvB12_tf)) / 2, 36, "Tu viens d'arriver !", u8g2_font_helvB12_tf, C_FOND);
-    texte((160 - largeur("Prends ton médicament", u8g2_font_helvB10_tf)) / 2, 51, "Prends ton médicament", u8g2_font_helvB10_tf, C_FOND);
+    texte((160 - largeur("Tu viens d'arriver !", u8g2_font_helvB12_tf)) / 2, 36, "Tu viens d'arriver !", u8g2_font_helvB12_tf, C_TEXTE);
+    texte((160 - largeur("Prends ton médicament", u8g2_font_helvB10_tf)) / 2, 51, "Prends ton médicament", u8g2_font_helvB10_tf, C_TEXTE);
     texte(4, 72, nomCase(caseAlerte), u8g2_font_helvB10_tf, C_TEXTE);
     listeMeds(medsDeLaCase(caseAlerte), 88, 2, C_TEXTE);
-    texte(4, 124, "Touche = pris", u8g2_font_helvR08_tf, C_GRIS);
+    texte(4, 124, "Touche = j'ai pris", u8g2_font_helvB08_tf, C_VERT);
     envoyer(); return;
   }
 
@@ -526,10 +526,14 @@ void dessinerEcran() {
     uint16_t c = mode == ALERTE ? (cl ? C_ORANGE : C_ROUGE) : C_ROUGE;
     cv.fillRect(0, 20, 160, 20, c);
     String titre = mode == ALERTE ? "C'est l'heure !" : "Prise oubliée";
-    texte((160 - largeur(titre, u8g2_font_helvB12_tf)) / 2, 35, titre, u8g2_font_helvB12_tf, C_FOND);
-    texte(4, 54, nomCase(caseAlerte), u8g2_font_helvB10_tf, C_TEXTE);
-    listeMeds(medsDeLaCase(caseAlerte), 70, 3, C_TEXTE);
-    texte(4, 124, "Touche = pris", u8g2_font_helvR08_tf, C_GRIS);
+    texte((160 - largeur(titre, u8g2_font_helvB12_tf)) / 2, 35, titre, u8g2_font_helvB12_tf, C_TEXTE);
+    texte(4, 56, nomCase(caseAlerte), u8g2_font_helvB10_tf, C_TEXTE);
+    if (priseAlerte >= 0) {
+      String h = heurePrise[priseAlerte];
+      texte(156 - largeur(h, u8g2_font_helvR08_tf), 56, h, u8g2_font_helvR08_tf, C_GRIS);
+    }
+    listeMeds(medsDeLaCase(caseAlerte), 72, 3, C_TEXTE);
+    texte(4, 124, "Touche = j'ai pris", u8g2_font_helvB08_tf, C_VERT);
     envoyer(); return;
   }
 

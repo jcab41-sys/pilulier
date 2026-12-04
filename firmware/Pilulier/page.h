@@ -150,8 +150,8 @@ function accueil(){
  else if(E.modeP==5){g.className='pause';g.innerHTML='<div class="g">⏸️ En pause</div><div class="m">Aucune alarme programmée</div>'}
  else{g.className='ok';g.innerHTML='<div class="g">✔ Tout va bien</div>'+(E.prochNom?'<div class="m">Prochaine prise : '+esc(E.prochNom)+' à '+E.prochHeure+(E.prochJour&&E.prochJour!="aujourd'hui"?' ('+esc(E.prochJour)+')':'')+'</div>'+medsH(E.prochMeds):'')+(E.etat=='remplissage'?'<div class="m">🧺 Remplissage en cours</div>':'')}
  v('tuiles').innerHTML=MODES.map((m,i)=>'<div class="tuile'+(E.modeP==i?' choisi':'')+'" onclick="choisirMode('+i+')"><div class="ic">'+m[0]+'</div><div class="nm">'+m[1]+'</div></div>').join('');
- if(!saisie){let h='';for(let p=0;p<3;p++)if(E.actifs[p])h+='<div class="hl"><div class="ic">'+ICP[p]+'</div><div class="nm">'+esc(E.noms[p])+'</div><input type="time" value="'+E.heures[p]+'" onfocus="saisie=true" onblur="saisie=false" onchange="changerHeure('+p+',this.value)"></div>';
-  v('heuresA').innerHTML=h||'<small>Aucune prise : choisis un moment au-dessus.</small>'}
+ if(!saisie){let h='';for(let p=0;p<3;p++)if(E.actifs[p])h+='<div class="hl"><div class="ic">'+ICP[p]+'</div><div class="nm">'+esc(E.noms[p])+'</div><input type="time" value="'+E.heures[p]+'" id="hA'+p+'" onfocus="saisie=true" oninput="saisie=true"></div>';
+  v('heuresA').innerHTML=h?h+'<button class="btn vert" style="width:100%;margin-top:10px" onclick="enregistrerHeures()">✔ Enregistrer les heures</button>':'<small>Aucune prise : choisis un moment au-dessus.</small>'}
  v('swp').className='sw'+(E.presAct?' on':'');v('presB').style.display=E.presAct?'':'none';
  const w=v('voit');
  if(E.present){w.className='voit oui';w.textContent='👀 Le pilulier te voit : tu es à la maison'}
@@ -160,6 +160,8 @@ function accueil(){
  v('etat').innerHTML=E.heure+' · Case ouverte : '+E.caseNom+' · '+(E.bat>0?'Accu : '+E.bat+' V':'Sans accu (secteur)');
 }
 function choisirMode(i){post('/api/mode',{m:i})}
+function enregistrerHeures(){let o={};for(let k=0;k<3;k++){const i=v('hA'+k);const h=i&&/^\d\d:\d\d$/.test(i.value)?i.value:E.heures[k];E.heures[k]=h;o['n'+k]=E.noms[k];o['h'+k]=h;o['a'+k]=E.actifs[k]?1:0}
+ saisie=false;v('habituels').dataset.ok='';post('/api/horaires',o);alert('Heures enregistrées')}
 function changerHeure(p,h){if(!/^\d\d:\d\d$/.test(h))return;E.heures[p]=h;let o={};for(let k=0;k<3;k++){o['n'+k]=E.noms[k];o['h'+k]=E.heures[k];o['a'+k]=E.actifs[k]?1:0}saisie=false;v('habituels').dataset.ok='';post('/api/horaires',o)}
 function pris(){post('/api/pris',{x:1})}
 function presence(a,s){post('/api/presence',{act:a?1:0,seuil:s})}

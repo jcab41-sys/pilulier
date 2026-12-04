@@ -174,7 +174,8 @@ function dessiner(){
   // heures
   if(!saisie){
     let h="";
-    for(let p=0;p<3;p++) if(E.actifs[p]) h+='<div class="ligne"><div class="ic">'+ICP[p]+'</div><div class="nm">'+esc(E.noms[p])+'</div><input type="time" value="'+E.heures[p]+'" onfocus="saisie=true" onblur="saisie=false" onchange="changerHeure('+p+',this.value)"></div>';
+    for(let p=0;p<3;p++) if(E.actifs[p]) h+='<div class="ligne"><div class="ic">'+ICP[p]+'</div><div class="nm">'+esc(E.noms[p])+'</div><input type="time" id="hA'+p+'" value="'+E.heures[p]+'" onfocus="saisie=true" oninput="saisie=true"></div>';
+    if(h)h+='<button class="bouton bleu" onclick="enregistrerHeures()">✔ Enregistrer les heures</button>';
     document.getElementById("heures").innerHTML=h||'<div class="petit" style="margin:0">Aucune prise : choisis un moment au-dessus.</div>';
   }
   // présence
@@ -196,6 +197,12 @@ async function choisirMode(i){
   await req("POST","/api/mode",enc({m:i}));
   toast(i==5?"⏸️ Alarmes en pause":"✔ "+MODES[i].nm);
   rafraichir();
+}
+async function enregistrerHeures(){
+  if(!E)return; const o={};
+  for(let k=0;k<3;k++){const i=document.getElementById("hA"+k);const h=i&&/^\d\d:\d\d$/.test(i.value)?i.value:E.heures[k];E.heures[k]=h;o["n"+k]=E.noms[k];o["h"+k]=h;o["a"+k]=E.actifs[k]?1:0}
+  const r=await req("POST","/api/horaires",enc(o)); saisie=false;
+  toast(r=="ERR"?"⚠️ Pas enregistré, réessaie":"✔ Heures enregistrées"); rafraichir();
 }
 async function changerHeure(p,v){
   if(!E||!/^\d\d:\d\d$/.test(v))return;
