@@ -2,7 +2,7 @@
   "app_version": "1.5",
   "app_code": 6,
   "apk": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/Pilulier.apk",
-  "firmware": "1.4.3",
+  "firmware": "1.4.4",
   "firmware_url": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/firmware.bin",
-  "notes": "Bouton « Enregistrer les heures », écran d'alarme lisible avec l'heure, boutons plus fiables."
+  "notes": "Touche : sens fixe (plus de détection au démarrage), option « Touche inversée » dans Réglages."
 }

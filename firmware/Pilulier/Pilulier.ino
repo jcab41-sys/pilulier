@@ -66,8 +66,9 @@
 #define PIN_SCK     12
 #define PIN_MOSI    11
 #define PIN_TOUCHE  9
-// Niveau de la touche au repos, mesuré au démarrage : marche que le module
-// TTP223 soit réglé « actif haut » (normal) ou « actif bas » (pastille A soudée).
+// Niveau de la touche au repos. Module TTP223 d'origine : BAS au repos, HAUT quand on
+// touche (la LED s'allume). Si la pastille A du module est soudée, c'est l'inverse :
+// cocher « Touche inversée » dans la page web (Réglages).
 int niveauReposTouche = LOW;
 #define PIN_BAT     8
 #define PIN_I2S_BCLK 10
@@ -79,7 +80,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.4.3"
+#define FW_VERSION  "1.4.4"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -238,6 +239,7 @@ void chargerReglages() {
   ntfySujet   = prefs.getString("ntfy", "");
   typeEcran   = prefs.getUChar("ecr", 0);
   retourne    = prefs.getBool("ret", false);
+  niveauReposTouche = prefs.getBool("tinv", false) ? HIGH : LOW;
   presenceActive = prefs.getBool("pres", true);
   pasRemplissage = prefs.getInt("pasR", 0);
   seuilRssi   = prefs.getInt("seuil", -80);
@@ -1021,12 +1023,14 @@ void installerServeur() {
     rappelMin = constrain(serveur.arg("rap").toInt(), 5, 180);
     luminosite = constrain(serveur.arg("lum").toInt(), 10, 255);
     uint8_t e = serveur.arg("ecr").toInt(); bool r = serveur.arg("ret") == "1";
+    if (serveur.hasArg("tinv")) niveauReposTouche = serveur.arg("tinv") == "1" ? HIGH : LOW;
     ntfySujet = serveur.arg("ntfy"); ntfySujet.trim();
     bool reinit = (e != typeEcran) || (r != retourne);
     typeEcran = e; retourne = r;
     prefs.begin("pilulier", false);
     prefs.putInt("vol", volume); prefs.putInt("rap", rappelMin); prefs.putInt("lum", luminosite);
     prefs.putUChar("ecr", typeEcran); prefs.putBool("ret", retourne); prefs.putString("ntfy", ntfySujet);
+    prefs.putBool("tinv", niveauReposTouche == HIGH);
     prefs.end();
     lumiere(luminosite);
     if (reinit) initEcran();
@@ -1148,9 +1152,8 @@ void setup() {
   for (int i = 0; i < 4; i++) { pinMode(PINS_M[i], OUTPUT); digitalWrite(PINS_M[i], LOW); }
   pinMode(PIN_TOUCHE, INPUT);
   delay(20);
-  niveauReposTouche = digitalRead(PIN_TOUCHE);              // ne pas toucher la touche au démarrage
 #if ARDUINO_USB_CDC_ON_BOOT
-  Serial.printf("Touche au repos : %s\n", niveauReposTouche ? "HAUT (actif bas)" : "BAS (normal)");
+  Serial.printf("Touche : %s\n", niveauReposTouche ? "inversée" : "normale");
 #endif
   analogSetPinAttenuation(PIN_BAT, ADC_11db);
   memset(prisLe, 0, sizeof(prisLe));

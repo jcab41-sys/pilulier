@@ -121,7 +121,8 @@ h4{margin:16px 4px 8px;font-size:17px}
    <input type="range" id="rPpt" min="3800" max="4400" step="1">
    <div class="pm"><button onclick="ajPpt(-10)">−10</button><button onclick="ajPpt(-1)">−1</button><button onclick="ajPpt(1)">+1</button><button onclick="ajPpt(10)">+10</button></div></div>
   <small id="calEtat"></small></div>
- <div class="carte"><h3>👆 Touche</h3><div id="toucheTxt">…</div><small>Pose le doigt sur la touche : la ligne doit passer à « appuyée » et y rester tant que tu gardes le doigt.</small></div>
+ <div class="carte"><h3>👆 Touche</h3><div id="toucheTxt">…</div>
+  <label><input id="tinv" type="checkbox" style="width:auto" onchange="post('/api/reglages',{vol:v('vol').value,rap:v('rap').value,lum:v('lum').value,ecr:v('ecr').value,ret:v('ret').checked?1:0,ntfy:v('ntfy').value,tinv:this.checked?1:0})"> Touche inversée (à cocher seulement si « appuyée » s'affiche quand on ne touche pas)</label><small>Pose le doigt sur la touche : la ligne doit passer à « appuyée » et y rester tant que tu gardes le doigt.</small></div>
  <div class="carte"><h3>🔄 Mise à jour</h3>
   <div id="majTxt">…</div>
   <small>Le pilulier vérifie tout seul toutes les 6 heures sur GitHub et se met à jour quand aucune prise n'est proche.</small>
@@ -169,6 +170,7 @@ document.querySelectorAll('.dist button').forEach(b=>b.onclick=()=>presence(true
 async function charger(){
  try{E=await (await fetch('/api/etat')).json()}catch(e){return}
  accueil();
+ if(document.activeElement!=v('tinv'))v('tinv').checked=E.toucheRepos==1;
  v('toucheTxt').innerHTML='Touche : <b>'+(E.touche!=E.toucheRepos?'👆 appuyée':'relâchée')+'</b>';
  if(document.activeElement!=v('pasR'))v('pasR').value=E.pasR;
  if(v('majTxt').textContent.indexOf('Recherche')<0) v('majTxt').innerHTML='Version installée : <b>'+E.fw+'</b>'+(E.fwDispo?' · sur GitHub : <b>'+E.fwDispo+'</b>':'');
@@ -187,7 +189,7 @@ function choisir(c){caseSel=c;let j=Math.floor((c-1)/3),p=(c-1)%3;v('titreCase')
 function sauverMeds(){post('/api/meds',{m0:v('m0').value,m1:v('m1').value,m2:v('m2').value})}
 function sauverCase(){post('/api/case',{c:caseSel,t:v('plusCase').value})}
 function sauverHoraires(){let o={};for(let p=0;p<3;p++){o['n'+p]=v('n'+p).value;o['h'+p]=v('h'+p).value;o['a'+p]=v('a'+p).checked?1:0}post('/api/horaires',o)}
-function sauverReglages(){post('/api/reglages',{vol:v('vol').value,rap:v('rap').value,lum:v('lum').value,ecr:v('ecr').value,ret:v('ret').checked?1:0,ntfy:v('ntfy').value})}
+function sauverReglages(){post('/api/reglages',{vol:v('vol').value,rap:v('rap').value,lum:v('lum').value,ecr:v('ecr').value,ret:v('ret').checked?1:0,ntfy:v('ntfy').value,tinv:v('tinv').checked?1:0})}
 // ---- calage : le carrousel suit les réglages ----
 const cal={dec:0,ppt:4096,c:1,t:null};
 function majCal(){v('rDec').value=cal.dec;v('vDec').textContent=cal.dec;v('rPpt').value=cal.ppt;v('vPpt').textContent=cal.ppt;
