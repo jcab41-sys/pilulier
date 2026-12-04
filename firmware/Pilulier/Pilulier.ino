@@ -80,7 +80,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.4.5"
+#define FW_VERSION  "1.4.6"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -240,6 +240,7 @@ void chargerReglages() {
   typeEcran   = prefs.getUChar("ecr", 0);
   retourne    = prefs.getBool("ret", false);
   niveauReposTouche = prefs.getBool("tinv", false) ? HIGH : LOW;
+  pinMode(PIN_TOUCHE, niveauReposTouche ? INPUT_PULLUP : INPUT_PULLDOWN);
   presenceActive = prefs.getBool("pres", true);
   pasRemplissage = prefs.getInt("pasR", 0);
   seuilRssi   = prefs.getInt("seuil", -80);
@@ -411,7 +412,8 @@ void texte(int x, int y, const String &s, const uint8_t *police, uint16_t coul) 
 }
 int largeur(const String &s, const uint8_t *police) { u8f.setFont(police); return u8f.getUTF8Width(s.c_str()); }
 
-uint32_t appuiDepuis = 0;        // touche tenue depuis (millis), 0 = relâchée
+uint32_t appuiDepuis = 0;
+uint32_t basculesTouche = 0;     // nombre de changements du signal de la touche (diagnostic)        // touche tenue depuis (millis), 0 = relâchée
 const uint32_t DUREE_APPUI_LONG = 1500;
 void envoyer() {
   // barre de progression de l'appui long, par-dessus tout le reste
@@ -850,7 +852,7 @@ void gererTouche() {
   static bool avant = false; static uint32_t t0 = 0; static bool longFait = false;
   static uint32_t tChange = 0; static bool brut = false;
   bool lu = digitalRead(PIN_TOUCHE) != niveauReposTouche;
-  if (lu != brut) { brut = lu; tChange = millis(); }
+  if (lu != brut) { brut = lu; tChange = millis(); basculesTouche++; }
   // À travers le plastique, le TTP223 peut « clignoter » quand on garde le doigt :
   // l'appui est pris en compte après 30 ms, mais le relâchement seulement après
   // 300 ms sans contact, sinon un appui long serait coupé en morceaux.
@@ -933,6 +935,7 @@ void pageEtat() {
   s += ",\"etat\":" + json(code[mode]) + ",\"modeP\":" + String(modeActuel());
   s += ",\"alerteNom\":" + json(caseAlerte > 0 ? nomCase(caseAlerte) : String(""));
   s += ",\"alerteMeds\":" + json(caseAlerte > 0 ? medsDeLaCase(caseAlerte) : String(""));
+  s += ",\"bascules\":" + String(basculesTouche);
   s += ",\"touche\":" + String(digitalRead(PIN_TOUCHE)) + ",\"toucheRepos\":" + String(niveauReposTouche);
   s += ",\"pasR\":" + String(pasRemplissage) + ",\"remp\":" + String(mode == REMPLISSAGE ? caseRemplissage : 0);
   s += ",\"rempNom\":" + json(mode == REMPLISSAGE ? nomCase(caseRemplissage) : String(""));
@@ -1023,7 +1026,10 @@ void installerServeur() {
     rappelMin = constrain(serveur.arg("rap").toInt(), 5, 180);
     luminosite = constrain(serveur.arg("lum").toInt(), 10, 255);
     uint8_t e = serveur.arg("ecr").toInt(); bool r = serveur.arg("ret") == "1";
-    if (serveur.hasArg("tinv")) niveauReposTouche = serveur.arg("tinv") == "1" ? HIGH : LOW;
+    if (serveur.hasArg("tinv")) {
+      niveauReposTouche = serveur.arg("tinv") == "1" ? HIGH : LOW;
+      pinMode(PIN_TOUCHE, niveauReposTouche ? INPUT_PULLUP : INPUT_PULLDOWN);
+    }
     ntfySujet = serveur.arg("ntfy"); ntfySujet.trim();
     bool reinit = (e != typeEcran) || (r != retourne);
     typeEcran = e; retourne = r;
@@ -1156,7 +1162,7 @@ void setup() {
   Serial.begin(115200);                       // moniteur série par l'USB (pas par TX/RX)
 #endif
   for (int i = 0; i < 4; i++) { pinMode(PINS_M[i], OUTPUT); digitalWrite(PINS_M[i], LOW); }
-  pinMode(PIN_TOUCHE, INPUT);
+  pinMode(PIN_TOUCHE, INPUT_PULLDOWN);       // si le fil de la touche est mal branché, l'entrée reste au repos
   delay(20);
 #if ARDUINO_USB_CDC_ON_BOOT
   Serial.printf("Touche : %s\n", niveauReposTouche ? "inversée" : "normale");

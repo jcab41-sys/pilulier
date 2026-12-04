@@ -122,7 +122,7 @@ h4{margin:16px 4px 8px;font-size:17px}
    <div class="pm"><button onclick="ajPpt(-10)">−10</button><button onclick="ajPpt(-1)">−1</button><button onclick="ajPpt(1)">+1</button><button onclick="ajPpt(10)">+10</button></div></div>
   <small id="calEtat"></small></div>
  <div class="carte"><h3>👆 Touche</h3><div id="toucheTxt">…</div>
-  <label><input id="tinv" type="checkbox" style="width:auto" onchange="post('/api/reglages',{vol:v('vol').value,rap:v('rap').value,lum:v('lum').value,ecr:v('ecr').value,ret:v('ret').checked?1:0,ntfy:v('ntfy').value,tinv:this.checked?1:0})"> Touche inversée (à cocher seulement si « appuyée » s'affiche quand on ne touche pas)</label><small>Pose le doigt sur la touche : la ligne doit passer à « appuyée » et y rester tant que tu gardes le doigt.</small></div>
+  <label><input id="tinv" type="checkbox" style="width:auto" onchange="post('/api/reglages',{vol:v('vol').value,rap:v('rap').value,lum:v('lum').value,ecr:v('ecr').value,ret:v('ret').checked?1:0,ntfy:v('ntfy').value,tinv:this.checked?1:0})"> Touche inversée (à cocher seulement si « appuyée » s'affiche quand on ne touche pas)</label><small>Sans toucher : « relâchée », et le nombre de changements ne bouge pas. Doigt posé : « appuyée ». Chaque appui ajoute 2 changements.</small></div>
  <div class="carte"><h3>🔄 Mise à jour</h3>
   <div id="majTxt">…</div>
   <small>Le pilulier vérifie tout seul toutes les 6 heures sur GitHub et se met à jour quand aucune prise n'est proche.</small>
@@ -171,7 +171,7 @@ async function charger(){
  try{E=await (await fetch('/api/etat')).json()}catch(e){return}
  accueil();
  if(document.activeElement!=v('tinv'))v('tinv').checked=E.toucheRepos==1;
- v('toucheTxt').innerHTML='Touche : <b>'+(E.touche!=E.toucheRepos?'👆 appuyée':'relâchée')+'</b>';
+ v('toucheTxt').innerHTML='Touche : <b>'+(E.touche!=E.toucheRepos?'👆 appuyée':'relâchée')+'</b> · changements du signal : <b>'+E.bascules+'</b>';
  if(document.activeElement!=v('pasR'))v('pasR').value=E.pasR;
  if(v('majTxt').textContent.indexOf('Recherche')<0) v('majTxt').innerHTML='Version installée : <b>'+E.fw+'</b>'+(E.fwDispo?' · sur GitHub : <b>'+E.fwDispo+'</b>':'');
  let g='';for(let c=1;c<=21;c++){let j=Math.floor((c-1)/3),p=(c-1)%3;
