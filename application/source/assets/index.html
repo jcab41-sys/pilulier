@@ -214,7 +214,7 @@ async function changerHeure(p,v){
 async function remettre(){if(!E)return;const r=await req("GET","/api/action?a=remettre");toast(r=="ok"?"↩️ Le carrousel revient à la bonne case":"⏳ Le carrousel tourne, réessaie");setTimeout(rafraichir,1500)}
 async function remplir(){if(!E)return;const r=await req("GET","/api/action?a=remplir&p="+pasChoisi);toast(r=="ok"?"🧺 Remplissage : le carrousel se place":"⏳ Le carrousel tourne, réessaie");setTimeout(rafraichir,1500);window.scrollTo({top:0,behavior:"smooth"})}
 async function rempl(a){const r=await req("GET","/api/action?a="+a);if(r!="ok")toast("⏳ Le carrousel tourne, réessaie");else if(a=="terminer")toast("✔ Remplissage terminé");setTimeout(rafraichir,1200)}
-async function pris(){await req("POST","/api/pris","x=1");toast("👍 Bravo, c'est noté !");Android.parler("Bravo, c'est noté.");rafraichir()}
+async function pris(){try{Android.arreterAlarme()}catch(e){}await req("POST","/api/pris","x=1");toast("👍 Bravo, c'est noté !");Android.parler("Bravo, c'est noté.");rafraichir()}
 async function basculerPresence(){
   const on=!Android.presence(); Android.setPresence(on);
   if(E) await req("POST","/api/presence",enc({act:on?1:0,seuil:E.seuil}));

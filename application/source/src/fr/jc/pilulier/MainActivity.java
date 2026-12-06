@@ -204,6 +204,9 @@ public class MainActivity extends Activity {
       else PresenceService.arreter(MainActivity.this);
     }
     @JavascriptInterface public String etatService() { return PresenceService.etat; }
+    @JavascriptInterface public void arreterAlarme() {
+      startService(new Intent(MainActivity.this, PresenceService.class).setAction("SILENCE"));
+    }
     @JavascriptInterface public boolean economieBatterie() {
       PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
       return !pm.isIgnoringBatteryOptimizations(getPackageName());

@@ -51,6 +51,7 @@
 #include "driver/gpio.h"
 #include "esp_system.h"
 #include "page.h"
+#include "voix.h"
 #include <NimBLEDevice.h>
 #include <sys/time.h>
 
@@ -80,7 +81,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.4.7"
+#define FW_VERSION  "1.5.0"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -351,6 +352,23 @@ void bip(int freq, int ms) {
     n += k;
   }
 }
+
+// joue une phrase enregistrée (voix.h)
+void parler(const int8_t *v, uint32_t n) {
+  if (volume <= 0) return;
+  static int16_t buf[256];
+  int gain = 256 * volume / 100;                 // 8 bits -> 16 bits, réglé par le volume
+  for (uint32_t i = 0; i < n; ) {
+    int k = min((uint32_t)256, n - i);
+    for (int j = 0; j < k; j++) buf[j] = (int16_t)((int8_t)pgm_read_byte(v + i + j) * gain);
+    i2s.write((uint8_t *)buf, k * 2);
+    i += k;
+  }
+  silence();
+}
+void direHeure()   { bip(880, 120); silence(); delay(60); bip(1175, 160); silence(); delay(250); parler(VOIX_HEURE, VOIX_HEURE_N); }
+void direArrivee() { bip(1175, 120); silence(); delay(250); parler(VOIX_ARRIVE, VOIX_ARRIVE_N); }
+void direBravo()   { parler(VOIX_BRAVO, VOIX_BRAVO_N); }
 
 void melodieAlerte() { bip(880, 180); silence(); delay(80); bip(1175, 180); silence(); delay(80); bip(1568, 300); silence(); }
 void bipOk()         { bip(1320, 80); silence(); delay(40); bip(1760, 120); silence(); }
@@ -807,7 +825,7 @@ void gererPresence() {
     relanceId++;
     relanceJusqua = millis() + 60000UL;
     dernierBip = time(nullptr);
-    melodieAlerte(); delay(300); melodieAlerte();
+    direArrivee(); delay(1500); direArrivee();
     notifier("Pilulier", "Tu viens d'arriver : prends ton médicament (" + nomCase(caseAlerte) + ")");
   }
   presentAvant = p;
@@ -815,7 +833,7 @@ void gererPresence() {
 
 void confirmerPris() {
   if (caseAlerte > 0) { prisLe[caseAlerte] = time(nullptr); sauverPris(); }
-  mode = PRIS; relanceJusqua = 0; bipOk();
+  mode = PRIS; relanceJusqua = 0; bipOk(); delay(150); direBravo();
   afficherMessage("Pris, merci !");
 }
 
@@ -842,9 +860,10 @@ void gererAlerte() {
     mode = OUBLI;
     if (!ntfyEnvoye) { notifier("Pilulier : prise oubliée", nomCase(caseAlerte) + " pas encore prise"); ntfyEnvoye = true; }
   }
-  // sonnerie : toutes les 20 s pendant 10 min, puis toutes les 5 min jusqu'à 1 h
-  long periode = ecoule < 600 ? 20 : 300;
-  if (ecoule < 3600 && now - dernierBip >= periode) { dernierBip = now; melodieAlerte(); }
+  // voix « C'est l'heure… » : toutes les 20 s pendant 10 min, puis toutes les 2 min,
+  // jusqu'à ce qu'on appuie sur la touche ou sur « J'ai pris » (appli / page web)
+  long periode = ecoule < 600 ? 20 : 120;
+  if (now - dernierBip >= periode) { dernierBip = now; direHeure(); }
 }
 
 // ======================================================================
@@ -984,7 +1003,7 @@ void executerAction() {
   else if (a == "aller") { mode = REPOS; allerCase(actionCase); }
   else if (a == "remettre") remettreEnPlace();
   else if (a == "maj") majDemandee = true;
-  else if (a == "test_son") melodieAlerte();
+  else if (a == "test_son") direHeure();
   else if (a == "pris") { if (mode == ALERTE || mode == OUBLI) confirmerPris(); }
   actionAFaire = "";                        // libre pour la demande suivante
 }

@@ -1,8 +1,8 @@
 {
-  "app_version": "1.5",
-  "app_code": 6,
+  "app_version": "1.6",
+  "app_code": 7,
   "apk": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/Pilulier.apk",
-  "firmware": "1.4.7",
+  "firmware": "1.5.0",
   "firmware_url": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/firmware.bin",
-  "notes": "Point vert à l'écran tant que le pilulier sent le doigt sur la touche."
+  "notes": "Le pilulier parle : « C'est l'heure de prendre ton médicament », répété jusqu'à « J'ai pris ». Le téléphone répète aussi la phrase, avec les boutons J'ai pris et Silence dans la notification."
 }

@@ -110,6 +110,12 @@ public class PresenceService extends Service {
 
   // ---- surveillance du pilulier ----
   final Runnable boucle = new Boucle();
+  // ---- alarme sur le téléphone : la phrase se répète jusqu'à « J'ai pris » ou « Silence » ----
+  static volatile String silenceCle = "";     // alarme rendue muette sur le téléphone
+  String cleAlarme = "";                      // alarme en cours (nom de la case)
+  long derniereParole = 0;
+  String phraseEnCours = "";
+
   class Boucle implements Runnable {
     @Override public void run() {
       if (!"actif".equals(etat)) emettre();      // Bluetooth rallumé entre-temps ?
@@ -120,38 +126,75 @@ public class PresenceService extends Service {
           int rel = j.optInt("relance", 0);
           String e = j.optString("etat", "");
           String nom = j.optString("alerteNom", "");
-          if (derniereRelance >= 0 && rel > derniereRelance && (e.equals("alerte") || e.equals("oubli"))) {
-            alerter("Tu viens d'arriver !", "Il faut que tu prennes ton médicament : " + nom,
-                    "Tu viens d'arriver, il faut que tu prennes ton médicament.");
-          } else if (e.equals("alerte") && !dernierEtat.equals("alerte") && !dernierEtat.isEmpty()) {
-            alerter("C'est l'heure !", "Prends ton médicament : " + nom, "C'est l'heure de prendre ton médicament.");
-          } else if (!e.equals("alerte") && !e.equals("oubli")) {
-            getSystemService(NotificationManager.class).cancel(2);
+          boolean enAlarme = e.equals("alerte") || e.equals("oubli");
+          if (!enAlarme) {
+            if (!cleAlarme.isEmpty()) getSystemService(NotificationManager.class).cancel(2);
+            cleAlarme = ""; phraseEnCours = "";
+          } else {
+            boolean relance = derniereRelance >= 0 && rel > derniereRelance;
+            if (!nom.equals(cleAlarme) || relance) {          // nouvelle alarme, ou retour à la maison
+              cleAlarme = nom;
+              if (relance) silenceCle = "";
+              phraseEnCours = relance ? "Tu viens d'arriver, il faut que tu prennes ton médicament."
+                                      : "C'est l'heure de prendre ton médicament.";
+              notifier(relance ? "Tu viens d'arriver !" : "C'est l'heure !", "Prends ton médicament : " + nom);
+              derniereParole = 0;
+            }
+            long maint = System.currentTimeMillis();
+            if (!cleAlarme.equals(silenceCle) && maint - derniereParole >= 29000) {   // toutes les 30 s
+              derniereParole = maint;
+              parler(phraseEnCours);
+            }
           }
           derniereRelance = rel;
           dernierEtat = e;
         } catch (Exception ex) {}
       }
-      h.postDelayed(this, 30000);
+      h.postDelayed(this, cleAlarme.isEmpty() ? 30000 : 10000);   // plus souvent pendant une alarme
     }
   }
 
-  void alerter(String titre, String texte, String phrase) {
+  void parler(String phrase) {
+    if (tts == null) return;
+    tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+    tts.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "a");
+  }
+
+  PendingIntent action(String a, int code) {
+    Intent i = new Intent(this, PresenceService.class).setAction(a);
+    return PendingIntent.getService(this, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+  }
+
+  void notifier(String titre, String texte) {
     Notification n = new Notification.Builder(this, CANAL_ALERTE)
         .setSmallIcon(android.R.drawable.ic_popup_reminder)
         .setContentTitle(titre).setContentText(texte)
         .setStyle(new Notification.BigTextStyle().bigText(texte))
         .setCategory(Notification.CATEGORY_ALARM)
-        .setContentIntent(ouvrirAppli()).setAutoCancel(true).build();
+        .setOngoing(true)
+        .addAction(new Notification.Action.Builder(null, "✔ J'ai pris", action("PRIS", 10)).build())
+        .addAction(new Notification.Action.Builder(null, "🔇 Silence", action("SILENCE", 11)).build())
+        .setContentIntent(ouvrirAppli()).build();
     try { getSystemService(NotificationManager.class).notify(2, n); } catch (SecurityException e) {}
-    if (tts != null) {
-      tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
-          .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-      tts.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "a");
-    }
   }
 
-  @Override public int onStartCommand(Intent i, int f, int id) { return START_STICKY; }
+  void arreterParole() {
+    silenceCle = cleAlarme;
+    if (tts != null) tts.stop();
+  }
+
+  @Override public int onStartCommand(Intent i, int f, int id) {
+    String a = i == null ? null : i.getAction();
+    if ("SILENCE".equals(a)) arreterParole();
+    else if ("PRIS".equals(a)) {
+      arreterParole();
+      getSystemService(NotificationManager.class).cancel(2);
+      new Thread(() -> Outils.http("POST", Outils.base(this) + "/api/pris", "x=1")).start();
+    }
+    return START_STICKY;
+  }
+
   @Override public IBinder onBind(Intent i) { return null; }
   @Override public void onDestroy() {
     try { if (emetteur != null) emetteur.stopAdvertising(retourEmission); } catch (Exception e) {}
