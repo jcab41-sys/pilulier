@@ -158,7 +158,7 @@ function accueil(){
  if(E.present){w.className='voit oui';w.textContent='👀 Le pilulier te voit : tu es à la maison'}
  else{w.className='voit non';w.textContent='🚶 Le pilulier ne voit pas ton téléphone'+(E.vuIlYa>0?' (vu il y a '+Math.round(E.vuIlYa/60)+' min)':'')}
  document.querySelectorAll('.dist button').forEach(b=>b.className=Math.abs(+b.dataset.s-E.seuil)<=6?'on':'');
- v('etat').innerHTML=E.heure+' · Case ouverte : '+E.caseNom+' · '+(E.bat>0?'Accu : '+E.bat+' V':'Sans accu (secteur)');
+ v('etat').innerHTML=E.heure+' · Case ouverte : '+E.caseNom+' · '+(E.bat>0?'Accu : '+E.bat+' V'+(E.charge?' ⚡ en charge':''):'Sans accu (secteur)');
 }
 function choisirMode(i){post('/api/mode',{m:i})}
 function enregistrerHeures(){let o={};for(let k=0;k<3;k++){const i=v('hA'+k);const h=i&&/^\d\d:\d\d$/.test(i.value)?i.value:E.heures[k];E.heures[k]=h;o['n'+k]=E.noms[k];o['h'+k]=h;o['a'+k]=E.actifs[k]?1:0}

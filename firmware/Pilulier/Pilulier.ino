@@ -81,7 +81,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.5.0"
+#define FW_VERSION  "1.5.1"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -462,8 +462,41 @@ float tensionBatterie() {
 // accu absent (ou interrupteur coupé côté mesure) : la mesure tombe vers 0
 bool accuPresent() { return tensionBatterie() > 2.5f; }
 
+// ----- l'accu est-il en charge ? -----
+// Pas de fil pour le savoir : on regarde la tension. Quand on branche le chargeur,
+// elle monte d'un coup (et continue de monter) ; quand on le débranche, elle redescend.
+bool  enCharge = false;
+float vCharge[25];                 // une mesure toutes les 5 s (2 minutes)
+int   nCharge = 0;
+void suivreCharge() {
+  static uint32_t t = 0;
+  if (millis() - t < 5000) return;
+  t = millis();
+  float v = 0; for (int i = 0; i < 4; i++) v += tensionBatterie(); v /= 4;
+  if (v < 2.5f) { enCharge = false; nCharge = 0; return; }     // pas d'accu
+  for (int i = 24; i > 0; i--) vCharge[i] = vCharge[i - 1];
+  vCharge[0] = v; if (nCharge < 25) nCharge++;
+  if (enMouvement) return;                                        // le moteur fait baisser la tension
+  if (nCharge > 6) {                                              // 30 s
+    float d = v - vCharge[6];
+    if (d >= 0.05f) enCharge = true;                              // chargeur branché
+    if (d <= -0.05f) enCharge = false;                            // chargeur débranché
+  }
+  if (nCharge >= 25) {                                            // 2 min
+    float d = v - vCharge[24];
+    if (d >= 0.015f) enCharge = true;
+    if (d <= -0.012f) enCharge = false;
+  }
+}
+
+void eclair(int x, int y, uint16_t c) {                          // petit éclair 7 x 11
+  cv.fillTriangle(x + 4, y, x, y + 6, x + 4, y + 6, c);
+  cv.fillTriangle(x + 3, y + 5, x + 7, y + 5, x + 2, y + 11, c);
+}
+
 void iconeBatterie(int x, int y) {
   float v = tensionBatterie();
+  if (enCharge && v > 2.5f) eclair(x - 10, y - 2, C_TEXTE);
   if (v <= 2.5f) {                               // pas d'accu : petite prise secteur
     cv.drawRect(x + 2, y, 8, 6, C_GRIS);
     cv.drawFastVLine(x + 4, y - 3, 3, C_GRIS); cv.drawFastVLine(x + 8, y - 3, 3, C_GRIS);
@@ -940,6 +973,7 @@ void pageEtat() {
   String s = "{\"fw\":\"" FW_VERSION "\",\"fwDispo\":" + json(fwDispo) + ",";
   s += "\"heure\":" + json(h) + ",\"mode\":" + json(nm[mode]) + ",\"caseNom\":" + json(nomCase(caseOuv));
   s += ",\"bat\":" + (accuPresent() ? String(tensionBatterie(), 2) : String("0"));
+  s += ",\"charge\":" + String(enCharge ? "true" : "false");
   s += ",\"noms\":[";   for (int p = 0; p < 3; p++) s += (p ? "," : "") + json(nomPrise[p]);
   s += "],\"heures\":["; for (int p = 0; p < 3; p++) s += (p ? "," : "") + json(heurePrise[p]);
   s += "],\"actifs\":["; for (int p = 0; p < 3; p++) s += String(p ? "," : "") + (actifPrise[p] ? "true" : "false");
@@ -1236,6 +1270,7 @@ void loop() {
   surveillerAccu();
   gererPresence();
   surveillerWifi();
+  suivreCharge();
   gererMiseAJour();
   if (millis() - tEcran > 250) { tEcran = millis(); dessinerEcran(); }
   // en mode point d'accès : dès que la box répond, on coupe le point d'accès
