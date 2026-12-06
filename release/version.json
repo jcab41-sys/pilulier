@@ -1,8 +1,8 @@
 {
-  "app_version": "1.6",
-  "app_code": 7,
+  "app_version": "1.7",
+  "app_code": 8,
   "apk": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/Pilulier.apk",
-  "firmware": "1.5.1",
+  "firmware": "1.5.2",
   "firmware_url": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/firmware.bin",
-  "notes": "Petit éclair à côté de la batterie quand l'accu est en charge."
+  "notes": "Connexion plus stable : l'appli ne réutilise plus de vieilles connexions et se reconnecte toute seule ; Bluetooth du pilulier moins souvent en dehors des alarmes."
 }

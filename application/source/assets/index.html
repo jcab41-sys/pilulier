@@ -116,7 +116,7 @@ const MODES=[
 const ICP=["☀️","🍽️","🌙"];
 const PAS=[{ic:"✨",nm:"Seulement mes prises"},{ic:"1️⃣",nm:"Toutes les cases"},{ic:"2️⃣",nm:"Une case sur 2"},{ic:"3️⃣",nm:"Une case sur 3"}];
 let pasChoisi=null;
-let E=null, nbErr=0, attente={}, nId=0, saisie=false;
+let enCours=false, E=null, nbErr=0, attente={}, nId=0, saisie=false;
 
 // ---- échanges avec le pilulier (passent par l'application) ----
 function req(m,ch,corps){return new Promise(ok=>{const id=++nId;attente[id]=ok;Android.requete(id,m,ch,corps||"")})}
@@ -127,8 +127,14 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[
 const medsHtml=m=>{m=(m||"").trim();return m?'<div class="meds">'+m.split("\n").filter(x=>x.trim()).map(x=>"💊 "+esc(x.trim())).join("<br>")+"</div>":""};
 
 async function rafraichir(){
-  const t=await req("GET","/api/etat");
-  if(t==="ERR"){ if(++nbErr>=4){E=null;dessinerHors()} if(nbErr==4)chercher(true); return }
+  if(enCours)return; enCours=true;
+  const t=await req("GET","/api/etat"); enCours=false;
+  if(t==="ERR"||t==="OCCUPE"){
+    nbErr++;
+    if(nbErr>=2)document.getElementById("ptx").textContent="reconnexion…";
+    if(nbErr>=6){E=null;dessinerHors()}
+    if(nbErr==6||(nbErr>6&&nbErr%12==0))chercher(true);   // nouvelle recherche, puis toutes les minutes
+    return }
   nbErr=0; try{E=JSON.parse(t)}catch(e){return}
   dessiner();
 }

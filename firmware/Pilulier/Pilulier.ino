@@ -81,7 +81,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.5.1"
+#define FW_VERSION  "1.5.2"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -836,7 +836,10 @@ void demarrerPresence() {
   // écoute courte (4 s toutes les 30 s, voir gererPresence) : le Wi-Fi garde la radio 95 % du temps
 }
 
-bool personnePresente() { return presenceActive && vuLe != 0 && millis() - vuLe < 120000UL; }
+bool personnePresente() {
+  uint32_t fenetre = (mode == ALERTE || mode == OUBLI) ? 120000UL : 300000UL;
+  return presenceActive && vuLe != 0 && millis() - vuLe < fenetre;
+}
 
 void gererPresence() {
   static uint32_t t = 0;
@@ -845,7 +848,10 @@ void gererPresence() {
   static uint32_t tScan = 0;
   NimBLEScan *sc = NimBLEDevice::getScan();
   if (!presenceActive) { if (sc->isScanning()) sc->stop(); }
-  else if (!sc->isScanning() && !enMouvement && (tScan == 0 || millis() - tScan > 30000)) {
+  // écoute toutes les 30 s pendant une alarme, sinon toutes les 2 min : le Wi-Fi reste libre
+  uint32_t ecart = (mode == ALERTE || mode == OUBLI) ? 30000UL : 120000UL;
+  if (!presenceActive) {}
+  else if (!sc->isScanning() && !enMouvement && (tScan == 0 || millis() - tScan > ecart)) {
     tScan = millis();
     sc->clearResults();
     sc->start(4000, false, true);              // 4 secondes d'écoute
