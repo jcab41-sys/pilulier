@@ -1,8 +1,8 @@
 {
-  "app_version": "1.7",
-  "app_code": 8,
+  "app_version": "1.8",
+  "app_code": 9,
   "apk": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/Pilulier.apk",
-  "firmware": "1.5.2",
+  "firmware": "1.5.3",
   "firmware_url": "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/firmware.bin",
-  "notes": "Connexion plus stable : l'appli ne réutilise plus de vieilles connexions et se reconnecte toute seule ; Bluetooth du pilulier moins souvent en dehors des alarmes."
+  "notes": "La mise à jour dit ce qu'elle fait (à jour, téléchargement, en attente, échec)."
 }

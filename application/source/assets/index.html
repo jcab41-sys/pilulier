@@ -252,6 +252,7 @@ function majInfo(t,monCode){
 function majVersions(){
   let t="Application "+Android.versionAppli();
   if(E&&E.fw)t+=" · Pilulier "+E.fw;
+  if(E&&E.fwEtat)t+=" · mise à jour : "+E.fwEtat;
   document.getElementById("versions").textContent=t;
   const dispo=infoMaj&&infoMaj.firmware;
   document.getElementById("majPil").classList.toggle("cache",!(E&&E.fw&&dispo&&vNum(dispo)>vNum(E.fw)));

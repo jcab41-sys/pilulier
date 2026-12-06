@@ -126,7 +126,7 @@ h4{margin:16px 4px 8px;font-size:17px}
  <div class="carte"><h3>🔄 Mise à jour</h3>
   <div id="majTxt">…</div>
   <small>Le pilulier vérifie tout seul toutes les 6 heures sur GitHub et se met à jour quand aucune prise n'est proche.</small>
-  <button class="btn" onclick="act('maj');v('majTxt').textContent='Recherche… le pilulier peut redémarrer.'">Mettre à jour maintenant</button></div>
+  <button class="btn" onclick="act('maj')">Mettre à jour maintenant</button></div>
  <div class="carte"><h3>Moteur</h3>
   <small>« Origine » : le carrousel recule contre sa butée (petit claquement normal).</small>
   <label>Vitesse (µs par demi-pas, 1200 = rapide, 2500 = lent et fort)</label><input id="vit" type="number">
@@ -173,7 +173,7 @@ async function charger(){
  if(document.activeElement!=v('tinv'))v('tinv').checked=E.toucheRepos==1;
  v('toucheTxt').innerHTML='Touche : <b>'+(E.touche!=E.toucheRepos?'👆 appuyée':'relâchée')+'</b> · changements du signal : <b>'+E.bascules+'</b>';
  if(document.activeElement!=v('pasR'))v('pasR').value=E.pasR;
- if(v('majTxt').textContent.indexOf('Recherche')<0) v('majTxt').innerHTML='Version installée : <b>'+E.fw+'</b>'+(E.fwDispo?' · sur GitHub : <b>'+E.fwDispo+'</b>':'');
+ v('majTxt').innerHTML='Version installée : <b>'+E.fw+'</b>'+(E.fwDispo?' · sur GitHub : <b>'+E.fwDispo+'</b>':'')+(E.fwEtat?'<br>➜ '+esc(E.fwEtat):'');
  let g='';for(let c=1;c<=21;c++){let j=Math.floor((c-1)/3),p=(c-1)%3;
   g+='<div class="case'+(E.pris[c]?' pris':'')+'" onclick="choisir('+c+')"><b>'+J[j].slice(0,3)+' '+E.noms[p]+'</b>'+(E.plus[c]?'+ '+E.plus[c].replace(/\n/g,', '):'')+'</div>'}
  v('grille').innerHTML=g;

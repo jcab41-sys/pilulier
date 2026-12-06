@@ -81,7 +81,7 @@ int niveauReposTouche = LOW;
 #define TZ_PARIS    "CET-1CEST,M3.5.0,M10.5.0/3"
 #define OTA_MDP     "pilulier"
 // Version du programme. À augmenter à chaque nouvelle version publiée sur GitHub.
-#define FW_VERSION  "1.5.2"
+#define FW_VERSION  "1.5.3"
 // Fichier qui annonce la dernière version (dépôt GitHub public du projet)
 #define URL_VERSION "https://raw.githubusercontent.com/jcab41-sys/pilulier/main/release/version.json"
 
@@ -706,6 +706,7 @@ void declencher(int p, const struct tm &t, bool sonner) {
 // FW_VERSION, il télécharge release/firmware.bin et redémarre dessus.
 // Jamais pendant une alarme, ni dans les 15 minutes autour d'une prise.
 String fwDispo = "";                 // version trouvée sur GitHub (vide = inconnue)
+String fwEtat  = "";                 // ce qui s'est passé à la dernière vérification (affiché dans la page)
 bool   majDemandee = false;
 
 long versionEnNombre(const String &v) {      // "1.12.3" -> 11203
@@ -737,8 +738,9 @@ bool presDUnePrise() {
   return false;
 }
 
-void verifierMiseAJour(bool installer) {
-  if (!WiFi.isConnected()) return;
+void verifierMiseAJour(bool installer, bool manuel = false) {
+  if (!WiFi.isConnected()) { fwEtat = "pas de Wi-Fi"; return; }
+  fwEtat = "recherche sur GitHub…";
   String j;
   {
     WiFiClientSecure cli; cli.setInsecure();
@@ -748,12 +750,15 @@ void verifierMiseAJour(bool installer) {
     if (http.GET() == 200) j = http.getString();
     http.end();
   }
-  if (!j.length()) return;
+  if (!j.length()) { fwEtat = "GitHub ne répond pas, réessaie plus tard"; return; }
   fwDispo = champJson(j, "firmware");
   String url = champJson(j, "firmware_url");
-  if (!installer || !url.length() || versionEnNombre(fwDispo) <= versionEnNombre(FW_VERSION)) return;
-  if (mode != REPOS && mode != PRIS) return;
-  if (presDUnePrise()) return;
+  if (versionEnNombre(fwDispo) <= versionEnNombre(FW_VERSION)) { fwEtat = "déjà à jour"; return; }
+  if (!installer || !url.length()) return;
+  if (mode == ALERTE || mode == OUBLI) { fwEtat = "attend : une prise n'est pas encore validée"; return; }
+  if (mode == REMPLISSAGE) { fwEtat = "attend : remplissage en cours"; return; }
+  if (!manuel && presDUnePrise()) { fwEtat = "attend : une prise est proche"; return; }
+  fwEtat = "téléchargement de la version " + fwDispo + "…";
   dessinerMessagePlein("Mise à jour", "version " + fwDispo + "...");
   bobines(false);
   NimBLEDevice::getScan()->stop();
@@ -762,6 +767,7 @@ void verifierMiseAJour(bool installer) {
   httpUpdate.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS);
   t_httpUpdate_return r = httpUpdate.update(cli2, url);
   // si on arrive ici, la mise à jour a échoué : on continue avec l'ancienne version
+  fwEtat = "échec (" + httpUpdate.getLastErrorString() + "), réessaie";
   dessinerMessagePlein("Mise à jour", r == HTTP_UPDATE_NO_UPDATES ? "rien à faire" : "échouée");
   delay(2000);
 
@@ -769,7 +775,7 @@ void verifierMiseAJour(bool installer) {
 
 void gererMiseAJour() {
   static uint32_t prochaine = 90000;        // 1re vérification 1 min 30 après le démarrage
-  if (majDemandee) { majDemandee = false; verifierMiseAJour(true); prochaine = millis() + 6UL * 3600000UL; return; }
+  if (majDemandee) { majDemandee = false; verifierMiseAJour(true, true); prochaine = millis() + 6UL * 3600000UL; return; }
   if ((long)(millis() - prochaine) < 0) return;
   prochaine = millis() + 6UL * 3600000UL;   // puis toutes les 6 heures
   verifierMiseAJour(true);
@@ -976,7 +982,7 @@ void pageEtat() {
     h = String(JOURS[jourSemaine(t)]) + " " + deuxChiffres(t.tm_hour) + ":" + deuxChiffres(t.tm_min);
   const char *nm[] = {"Au repos", "<b style='color:#c05621'>C'est l'heure !</b>", "Prise confirmée",
                       "<b style='color:#c53030'>Prise oubliée</b>", "Remplissage en cours"};
-  String s = "{\"fw\":\"" FW_VERSION "\",\"fwDispo\":" + json(fwDispo) + ",";
+  String s = "{\"fw\":\"" FW_VERSION "\",\"fwDispo\":" + json(fwDispo) + ",\"fwEtat\":" + json(fwEtat) + ",";
   s += "\"heure\":" + json(h) + ",\"mode\":" + json(nm[mode]) + ",\"caseNom\":" + json(nomCase(caseOuv));
   s += ",\"bat\":" + (accuPresent() ? String(tensionBatterie(), 2) : String("0"));
   s += ",\"charge\":" + String(enCharge ? "true" : "false");
